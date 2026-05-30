@@ -1086,13 +1086,16 @@ class _SpecifySplitState extends State<SpecifySplit> {
                                                 }
                                               });
                                               if (myshare != "" && myshare != "0.0") {
-                                                syncTransactionWithNotebookDialog(myshare, widget.reason, widget.description, syncgroupname);
+                                                await syncTransactionWithNotebookDialog(myshare, widget.reason, widget.description, syncgroupname);
+                                              } else {
+                                                Navigator.pop(context);
+                                                Navigator.pop(context);
                                               }
                                             } catch (error) {
                                               SnackbarUtils.SimpleSnackBar(context: context, message: "Failed to generate debt list !!", backgroundColor: AppColors.white, textColor: AppColors.error);
+                                              Navigator.pop(context);
+                                              Navigator.pop(context);
                                             }
-                                            Navigator.pop(context);
-                                            Navigator.pop(context);
                                           } else {
                                             SnackbarUtils.AwesomeSnackBar(context: context, title: "Snap !!", message: "Failed to add new activity !!", contentType: ContentType.failure);
                                           }
@@ -1110,14 +1113,16 @@ class _SpecifySplitState extends State<SpecifySplit> {
                                                 }
                                               });
                                               if (myshare != "" && myshare != "0.0") {
-                                                syncTransactionWithNotebookDialog(myshare, widget.reason, widget.description, syncgroupname);
+                                                await syncTransactionWithNotebookDialog(myshare, widget.reason, widget.description, syncgroupname);
+                                              } else {
+                                                Navigator.pop(context);
+                                                Navigator.pop(context);
                                               }
                                             } catch (error) {
                                               SnackbarUtils.SimpleSnackBar(context: context, message: "Failed to generate debt list !!", backgroundColor: AppColors.white, textColor: AppColors.error);
+                                              Navigator.pop(context);
+                                              Navigator.pop(context);
                                             }
-
-                                            Navigator.pop(context);
-                                            Navigator.pop(context);
                                           } else {
                                             SnackbarUtils.AwesomeSnackBar(context: context, title: "Snap !!", message: "Failed to add new activity !!", contentType: ContentType.failure);
                                           }

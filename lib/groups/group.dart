@@ -25,6 +25,10 @@ import 'dart:io';
 import 'package:share_plus/share_plus.dart';
 import 'dart:convert';
 import 'package:universal_html/html.dart' as html;
+import 'package:moneymynd/groups/repay_transaction_detail.dart';
+import 'package:moneymynd/groups/sync_center.dart';
+import 'package:moneymynd/groups/pending_review.dart';
+import 'package:moneymynd/groups/action_center.dart';
 import 'package:moneymynd/groups/settlement_celebration.dart';
 
 double _asDouble(dynamic value) {
@@ -408,194 +412,267 @@ class _GroupState extends State<Group> {
       dynamic record, List<dynamic> nicknames) async {
     final TextEditingController _inputController = TextEditingController();
 
-    Dialogs.materialDialog(
-      title: null, // Title at the top
-      msg: null,
-      color: Colors.white,
+    String upiId = "Not provided";
+    try {
+      if (mounted) setState(() { _loading = true; });
+      DocumentSnapshot userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(record["sptx_paykorecheuid"])
+          .get();
+      if (userDoc.exists) {
+        upiId = (userDoc.data() as Map<String, dynamic>)['sptx_upiid'] ?? "Not provided";
+      }
+    } catch (e) {
+      print("Failed to fetch UPI ID: $e");
+    } finally {
+      if (mounted) setState(() { _loading = false; });
+    }
+
+    String payeeName = revealNickName(record["sptx_paykorecheuid"], record["sptx_paykorecheusername"], nicknames, false);
+
+    showDialog(
       context: context,
-      customView: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: 32),
-            Wrap(
-              children: [
-                Text(
-                  'How much did you pay to ',
-                  style: TextStyle(fontSize: 12, color: Colors.black),
-                ),
-                Text(
-                  '${revealNickName(record["sptx_returnkorbeuid"], record["sptx_returnkorbeusername"], nicknames, false)}',
-                  style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.black,
-                      fontFamily: 'Montserrat_500'),
-                ),
-              ],
-            ),
-            SizedBox(
-              height: 16,
-            ),
-            Text(
-              "UpiId Provided : ",
-              style: TextStyle(
-                  color: AppColors.black,
-                  fontFamily: 'Montserrat_400',
-                  fontSize: 12),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  "${widget.groupuid}",
-                  style: TextStyle(
-                      color: AppColors.black,
-                      fontFamily: 'Montserrat_500',
-                      fontSize: 12),
-                ),
-                SizedBox(width: 8),
-                InkWell(
-                  onTap: () {
-                    Clipboard.setData(
-                        ClipboardData(text: "${widget.groupuid}"));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Copied to clipboard!'),
-                        duration: Duration(seconds: 2),
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          contentPadding: EdgeInsets.zero,
+          content: Container(
+            width: double.maxFinite,
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 32),
+                  Wrap(
+                    children: [
+                      Text(
+                        'How much did you pay to ',
+                        style: TextStyle(fontSize: 12, color: Colors.black),
                       ),
-                    );
-                  },
-                  child: Container(
-                      decoration: BoxDecoration(
-                          border: Border.all(
-                            width: 0.5,
-                            color: AppColors.black,
-                          ),
-                          borderRadius: BorderRadius.circular(4)),
-                      padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                      child: Text(
-                        "Copy",
-                        style: TextStyle(fontSize: 12),
-                      )),
-                )
-              ],
-            ),
-            SizedBox(
-                height: 16), // Spacing between the message and the input field
-            TextField(
-              controller: _inputController,
-              decoration: InputDecoration(
-                hintText: 'Akshay S. Raju',
-                hintStyle:
-                    TextStyle(color: Colors.grey, fontFamily: 'Montserrat_400'),
-                labelText: 'Amount*',
-                labelStyle: TextStyle(
-                    color: AppColors.black, fontFamily: 'Montserrat_400'),
-                floatingLabelBehavior: FloatingLabelBehavior.always,
-                border: OutlineInputBorder(
-                  borderSide: BorderSide(color: AppColors.black),
-                  borderRadius: BorderRadius.all(Radius.circular(8.0)),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: AppColors.black),
-                  borderRadius: BorderRadius.all(Radius.circular(8.0)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: AppColors.black),
-                  borderRadius: BorderRadius.all(Radius.circular(8.0)),
-                ),
-                prefixIcon: Icon(
-                  Icons.supervised_user_circle_rounded,
-                  color: AppColors.black,
-                  size: 20,
-                ),
-                contentPadding:
-                    EdgeInsets.symmetric(vertical: 4.0, horizontal: 8.0),
+                      Text(
+                        '$payeeName',
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.black,
+                            fontFamily: 'Montserrat_500'),
+                      ),
+                    ],
+                  ),
+                  SizedBox(
+                    height: 16,
+                  ),
+                  Text(
+                    "UpiId Provided : ",
+                    style: TextStyle(
+                        color: AppColors.black,
+                        fontFamily: 'Montserrat_400',
+                        fontSize: 12),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          "$upiId",
+                          style: TextStyle(
+                              color: AppColors.black,
+                              fontFamily: 'Montserrat_500',
+                              fontSize: 12),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      SizedBox(width: 8),
+                      if (upiId != "Not provided" && upiId.isNotEmpty)
+                        InkWell(
+                          onTap: () {
+                            Clipboard.setData(
+                                ClipboardData(text: "$upiId"));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Copied to clipboard!'),
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          },
+                          child: Container(
+                              decoration: BoxDecoration(
+                                  border: Border.all(
+                                    width: 0.5,
+                                    color: AppColors.black,
+                                  ),
+                                  borderRadius: BorderRadius.circular(4)),
+                              padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                              child: Text(
+                                "Copy",
+                                style: TextStyle(fontSize: 12),
+                              )),
+                        )
+                    ],
+                  ),
+                  SizedBox(
+                      height: 16), // Spacing between the message and the input field
+                  TextField(
+                    controller: _inputController,
+                    decoration: InputDecoration(
+                      hintText: '0.00',
+                      hintStyle:
+                          TextStyle(color: Colors.grey, fontFamily: 'Montserrat_400'),
+                      labelText: 'Amount*',
+                      labelStyle: TextStyle(
+                          color: AppColors.black, fontFamily: 'Montserrat_400'),
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      border: OutlineInputBorder(
+                        borderSide: BorderSide(color: AppColors.black),
+                        borderRadius: BorderRadius.all(Radius.circular(8.0)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: AppColors.black),
+                        borderRadius: BorderRadius.all(Radius.circular(8.0)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: AppColors.black),
+                        borderRadius: BorderRadius.all(Radius.circular(8.0)),
+                      ),
+                      prefixIcon: Icon(
+                        Icons.currency_rupee,
+                        color: AppColors.black,
+                        size: 20,
+                      ),
+                      contentPadding:
+                          EdgeInsets.symmetric(vertical: 4.0, horizontal: 8.0),
+                    ),
+                    keyboardType: TextInputType.numberWithOptions(decimal: true),
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  SizedBox(height: 24),
+                  if (upiId != "Not provided" && upiId.isNotEmpty)
+                    Container(
+                      width: double.infinity,
+                      margin: EdgeInsets.only(bottom: 8),
+                      child: IconsOutlineButton(
+                        onPressed: () async {
+                          String amount = _inputController.text.trim().toString();
+                          if (amount.isEmpty) {
+                            SnackbarUtils.SimpleSnackBar(context: context, message: "Please enter an amount to pay via UPI", backgroundColor: AppColors.white, textColor: AppColors.error);
+                            return;
+                          }
+                          try {
+                            Uri uri = Uri.parse("upi://pay?pa=$upiId&pn=${Uri.encodeComponent(payeeName)}&am=$amount&cu=INR");
+                            bool launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+                            if (!launched) {
+                              SnackbarUtils.SimpleSnackBar(context: context, message: "No UPI apps found to handle payment.", backgroundColor: AppColors.white, textColor: AppColors.error);
+                            }
+                          } catch (e) {
+                            SnackbarUtils.SimpleSnackBar(context: context, message: "Could not launch UPI app.", backgroundColor: AppColors.white, textColor: AppColors.error);
+                          }
+                        },
+                        text: 'Pay via UPI App',
+                        iconData: Icons.payment,
+                        textStyle: TextStyle(color: AppColors.primary, fontSize: 12),
+                        iconColor: AppColors.primary,
+                        padding: EdgeInsets.symmetric(vertical: 10),
+                      ),
+                    ),
+                  Container(
+                    width: double.infinity,
+                    margin: EdgeInsets.only(bottom: 8),
+                    child: IconsButton(
+                      onPressed: () async {
+                        String amount = _inputController.text.trim().toString();
+                        if (amount.isEmpty) {
+                          SnackbarUtils.SimpleSnackBar(context: context, message: "Please enter an amount", backgroundColor: AppColors.white, textColor: AppColors.error);
+                          return;
+                        }
+                        String? ans = await SettlementService.initiateSettlement(
+                                widget.groupuid, record, amount);
+
+                        if (ans != null) {
+                          SnackbarUtils.AwesomeSnackBar(
+                              context: context,
+                              title: "Success !!",
+                              message: "Updated activity successfully !!",
+                              contentType: ContentType.success);
+                          try {
+                            generateDebtListFromTheListOfTransactions(widget.groupuid)
+                                .then((response) async {
+                              if (response) {
+                                SnackbarUtils.SimpleSnackBar(
+                                    context: context,
+                                    message: "Debt list generated successfully !!",
+                                    backgroundColor: AppColors.black,
+                                    textColor: AppColors.white);
+                              } else {
+                                SnackbarUtils.SimpleSnackBar(
+                                    context: context,
+                                    message: "Failed to generate debt list !!",
+                                    backgroundColor: AppColors.white,
+                                    textColor: AppColors.error);
+                              }
+                            });
+                          } catch (error) {
+                            SnackbarUtils.SimpleSnackBar(
+                                context: context,
+                                message: "Failed to generate debt list !!",
+                                backgroundColor: AppColors.white,
+                                textColor: AppColors.error);
+                          }
+
+                          // Close the current 'repay' dialog before showing the sync dialog
+                          Navigator.of(context).pop();
+
+                          // Show Notebook Sync Dialog
+                          await syncTransactionWithNotebookDialog(
+                             amount, 
+                             "Repay", 
+                             "Settled debt", 
+                             widget.groupname,
+                             ans // transaction id
+                          );
+                        } else {
+                          SnackbarUtils.AwesomeSnackBar(
+                              context: context,
+                              title: "Snap !!",
+                              message: "Failed to update activity !!",
+                              contentType: ContentType.failure);
+                          if (Navigator.of(context).canPop()) {
+                            Navigator.of(context).pop();
+                          }
+                        }
+                      },
+                      text: "Mark as Paid Manually",
+                      iconData: Icons.check,
+                      color: AppColors.primary,
+                      textStyle: TextStyle(color: Colors.white, fontSize: 12),
+                      iconColor: Colors.white,
+                      padding: EdgeInsets.symmetric(vertical: 10),
+                    ),
+                  ),
+                  Container(
+                    width: double.infinity,
+                    margin: EdgeInsets.only(bottom: 16),
+                    child: IconsOutlineButton(
+                      onPressed: () {
+                        Navigator.of(context).pop(); // Close dialog
+                      },
+                      text: 'Cancel',
+                      iconData: Icons.cancel_outlined,
+                      textStyle: TextStyle(color: Colors.grey, fontSize: 12),
+                      iconColor: Colors.grey,
+                      padding: EdgeInsets.symmetric(vertical: 10),
+                    ),
+                  ),
+                ],
               ),
-              style: TextStyle(fontSize: 12),
             ),
-          ],
-        ),
-      ),
-      actions: [
-        IconsOutlineButton(
-          onPressed: () {
-            Navigator.of(context).pop(); // Close dialog
-          },
-          text: 'Cancel',
-          iconData: Icons.cancel_outlined,
-          textStyle: TextStyle(color: Colors.grey),
-          iconColor: Colors.grey,
-        ),
-        IconsButton(
-          onPressed: () async {
-            String amount = _inputController.text.trim().toString();
-            await SettlementService.initiateSettlement(
-                    widget.groupuid, record, amount)
-                .then((ans) async {
-              if (ans != null) {
-                SnackbarUtils.AwesomeSnackBar(
-                    context: context,
-                    title: "Success !!",
-                    message: "Updated activity successfully !!",
-                    contentType: ContentType.success);
-                try {
-                  generateDebtListFromTheListOfTransactions(widget.groupuid)
-                      .then((response) async {
-                    if (response) {
-                      SnackbarUtils.SimpleSnackBar(
-                          context: context,
-                          message: "Debt list generated successfully !!",
-                          backgroundColor: AppColors.black,
-                          textColor: AppColors.white);
-                    } else {
-                      SnackbarUtils.SimpleSnackBar(
-                          context: context,
-                          message: "Failed to generate debt list !!",
-                          backgroundColor: AppColors.white,
-                          textColor: AppColors.error);
-                    }
-                  });
-                } catch (error) {
-                  SnackbarUtils.SimpleSnackBar(
-                      context: context,
-                      message: "Failed to generate debt list !!",
-                      backgroundColor: AppColors.white,
-                      textColor: AppColors.error);
-                }
-                
-                // Show Notebook Sync Dialog
-                Navigator.of(context).pop(); // Close dialog first
-                await syncTransactionWithNotebookDialog(
-                   amount, 
-                   "Repay", 
-                   "Settled debt", 
-                   widget.groupname,
-                   ans // transaction id
-                );
-                return; // early return because we already popped
-              } else {
-                SnackbarUtils.AwesomeSnackBar(
-                    context: context,
-                    title: "Snap !!",
-                    message: "Failed to update activity !!",
-                    contentType: ContentType.failure);
-              }
-            });
-            ;
-            Navigator.of(context).pop(); // Close dialog
-          },
-          text: "Submit",
-          iconData: Icons.check,
-          color: AppColors.primary,
-          textStyle: TextStyle(color: Colors.white),
-          iconColor: Colors.white,
-        ),
-      ],
+          ),
+        );
+      }
     );
   }
+
 
   Future<void> syncTransactionWithNotebookDialog(String amount, String reason, String description, String groupname, String synctransactionid) async {
     Dialogs.materialDialog(msg: 'Do you want to sync this transaction with any notebook ?', title: "Sync With Notebook!!", color: Colors.white, context: context, dialogWidth: kIsWeb ? 0.3 : null, onClose: (value) => print("returned value is '$value'"), actions: [
@@ -654,49 +731,59 @@ class _GroupState extends State<Group> {
           ),
           IconsButton(
             onPressed: () async {
-              await initiateSettlement(
-                      record, record['sptx_transactionamount'].toString())
-                  .then((ans) async {
-                if (ans != null) {
-                  SnackbarUtils.AwesomeSnackBar(
+              String? ans = await initiateSettlement(
+                      record, record['sptx_transactionamount'].toString());
+                      
+              if (ans != null) {
+                SnackbarUtils.AwesomeSnackBar(
+                    context: context,
+                    title: "Success !!",
+                    message: "Updated activity successfully !!",
+                    contentType: ContentType.success);
+                try {
+                  generateDebtListFromTheListOfTransactions(widget.groupuid)
+                      .then((response) async {
+                    if (response) {
+                      SnackbarUtils.SimpleSnackBar(
+                          context: context,
+                          message: "Debt list generated successfully !!",
+                          backgroundColor: AppColors.black,
+                          textColor: AppColors.white);
+                    } else {
+                      SnackbarUtils.SimpleSnackBar(
+                          context: context,
+                          message: "Failed to generate debt list !!",
+                          backgroundColor: AppColors.white,
+                          textColor: AppColors.error);
+                    }
+                  });
+                } catch (error) {
+                  SnackbarUtils.SimpleSnackBar(
                       context: context,
-                      title: "Success !!",
-                      message: "Updated activity successfully !!",
-                      contentType: ContentType.success);
-                  try {
-                    generateDebtListFromTheListOfTransactions(widget.groupuid)
-                        .then((response) async {
-                      if (response) {
-                        SnackbarUtils.SimpleSnackBar(
-                            context: context,
-                            message: "Debt list generated successfully !!",
-                            backgroundColor: AppColors.black,
-                            textColor: AppColors.white);
-                      } else {
-                        SnackbarUtils.SimpleSnackBar(
-                            context: context,
-                            message: "Failed to generate debt list !!",
-                            backgroundColor: AppColors.white,
-                            textColor: AppColors.error);
-                      }
-                    });
-                  } catch (error) {
-                    SnackbarUtils.SimpleSnackBar(
-                        context: context,
-                        message: "Failed to generate debt list !!",
-                        backgroundColor: AppColors.white,
-                        textColor: AppColors.error);
-                  }
-                } else {
-                  SnackbarUtils.AwesomeSnackBar(
-                      context: context,
-                      title: "Snap !!",
-                      message: "Failed to update activity !!",
-                      contentType: ContentType.failure);
+                      message: "Failed to generate debt list !!",
+                      backgroundColor: AppColors.white,
+                      textColor: AppColors.error);
                 }
-              });
 
-              Navigator.of(context).pop();
+                Navigator.of(context).pop();
+
+                await syncTransactionWithNotebookDialog(
+                   record['sptx_transactionamount'].toString(), 
+                   "Repay", 
+                   "Received debt payment", 
+                   widget.groupname,
+                   ans // transaction id
+                );
+              } else {
+                SnackbarUtils.AwesomeSnackBar(
+                    context: context,
+                    title: "Snap !!",
+                    message: "Failed to update activity !!",
+                    contentType: ContentType.failure);
+                if (Navigator.of(context).canPop()) {
+                  Navigator.of(context).pop();
+                }
+              }
             },
             text: "Yes",
             iconData: Icons.delete,
@@ -888,75 +975,80 @@ class _GroupState extends State<Group> {
 
                                 Container(
                                   padding: EdgeInsets.only(
-                                      top: 16.0, bottom: 4.0, left: 8.0, right: 8.0),
-                                  margin: EdgeInsets.only(bottom: 8.0),
+                                      top: 16.0, bottom: 4.0, left: 24.0, right: 24.0),
+                                  margin: EdgeInsets.only(bottom: 0.0),
                                   child: Row(
                                     children: [
-                                      Flexible(
-                                          child: InkWell(
-                                        onTap: () {
-                                          setState(() {
-                                            toggle = true;
-                                          });
-                                        },
-                                        child: Container(
-                                            height: 36,
-                                            decoration: BoxDecoration(
-                                                color: toggle
-                                                    ? AppColors.primary
-                                                    : Colors.transparent,
-                                                borderRadius:
-                                                    BorderRadius.circular(8.0),
-                                                border: Border.all(
-                                                    color: AppColors.primary,
-                                                    width: 1.0)),
-                                            child: Center(
-                                              child: Text(
-                                                'Activity',
-                                                style: TextStyle(
-                                                    color: toggle
-                                                        ? Colors.white
-                                                        : AppColors.black,
-                                                    fontFamily:
-                                                        'Montserrat_500',
-                                                    fontSize: 16.0),
-                                              ),
-                                            )),
-                                      )),
-                                      SizedBox(
-                                        width: 12.0,
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: () {
+                                            setState(() {
+                                              toggle = true;
+                                            });
+                                          },
+                                          child: Container(
+                                              padding: const EdgeInsets.symmetric(vertical: 8),
+                                              decoration: toggle
+                                                  ? BoxDecoration(
+                                                      border: Border.all(
+                                                          width: 0.5,
+                                                          color: AppColors.black),
+                                                      borderRadius:
+                                                          BorderRadius.circular(4),
+                                                      color: AppColors.background)
+                                                  : const BoxDecoration(),
+                                              child: Center(
+                                                  child: Text(
+                                                "Activity",
+                                                style: toggle
+                                                    ? TextStyle(
+                                                        fontFamily:
+                                                            'Montserrat_600',
+                                                        color: AppColors.primary,
+                                                        fontSize: 12.0)
+                                                    : TextStyle(
+                                                        fontFamily:
+                                                            'Montserrat_400',
+                                                        color: AppColors.black,
+                                                        fontSize: 12.0),
+                                              ))),
+                                        ),
                                       ),
-                                      Flexible(
-                                          child: InkWell(
-                                        onTap: () {
-                                          setState(() {
-                                            toggle = false;
-                                          });
-                                        },
-                                        child: Container(
-                                            height: 36,
-                                            decoration: BoxDecoration(
-                                                color: toggle
-                                                    ? Colors.transparent
-                                                    : AppColors.primary,
-                                                borderRadius:
-                                                    BorderRadius.circular(8.0),
-                                                border: Border.all(
-                                                    color: AppColors.primary,
-                                                    width: 1.0)),
-                                            child: Center(
-                                              child: Text(
-                                                'Settle-Up',
-                                                style: TextStyle(
-                                                    color: toggle
-                                                        ? AppColors.black
-                                                        : Colors.white,
-                                                    fontFamily:
-                                                        'Montserrat_500',
-                                                    fontSize: 16.0),
-                                              ),
-                                            )),
-                                      )),
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: () {
+                                            setState(() {
+                                              toggle = false;
+                                            });
+                                          },
+                                          child: Container(
+                                              padding: const EdgeInsets.symmetric(vertical: 8),
+                                              decoration: !toggle
+                                                  ? BoxDecoration(
+                                                      border: Border.all(
+                                                          width: 0.5,
+                                                          color: AppColors.black),
+                                                      borderRadius:
+                                                          BorderRadius.circular(4),
+                                                      color: AppColors.background)
+                                                  : const BoxDecoration(),
+                                              child: Center(
+                                                  child: Text(
+                                                "Settle-Up",
+                                                style: !toggle
+                                                    ? TextStyle(
+                                                        fontFamily:
+                                                            'Montserrat_600',
+                                                        color: AppColors.primary,
+                                                        fontSize: 12.0)
+                                                    : TextStyle(
+                                                        fontFamily:
+                                                            'Montserrat_400',
+                                                        color: AppColors.black,
+                                                        fontSize: 12.0),
+                                              ))),
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -997,7 +1089,7 @@ class _GroupState extends State<Group> {
                                                         DateTime.fromMillisecondsSinceEpoch(activity[index]['sptx_groupsplittimestamp'].seconds * 1000).year))
                                                   Container(
                                                     margin: EdgeInsets.only(
-                                                        bottom: 8.0, top: 4.0),
+                                                        bottom: 6.0, top: 0.0),
                                                     padding:
                                                         EdgeInsets.symmetric(
                                                             horizontal: 12.0,
@@ -1017,34 +1109,33 @@ class _GroupState extends State<Group> {
                                                       ),
                                                     ),
                                                   ),
-                                                InkWell(
-                                                  onTap: () {
-                                                    Navigator.push(
-                                                        context,
-                                                        MaterialPageRoute(
-                                                            builder: (context) => GroupTransactionDetail(
-                                                                transactionid:
-                                                                    activity[
-                                                                            index]
-                                                                        [
-                                                                        'sptx_groupsplitactivityid'].toString(),
-                                                                groupid: widget
-                                                                    .groupuid)));
-                                                  },
+                                                  InkWell(
+                                                    onTap: () {
+                                                      if (activity[index]['sptx_activitytype'] == 'repay') {
+                                                        Navigator.push(
+                                                            context,
+                                                            MaterialPageRoute(
+                                                                builder: (context) => RepayTransactionDetail(
+                                                                    transactionid:
+                                                                        activity[index]['sptx_groupsplitactivityid'].toString(),
+                                                                    groupid: widget.groupuid)));
+                                                      } else {
+                                                        Navigator.push(
+                                                            context,
+                                                            MaterialPageRoute(
+                                                                builder: (context) => GroupTransactionDetail(
+                                                                    transactionid:
+                                                                        activity[index]['sptx_groupsplitactivityid'].toString(),
+                                                                    groupid: widget.groupuid)));
+                                                      }
+                                                    },
                                                   child: Container(
-                                                    margin: EdgeInsets.only(bottom: 12),
-                                                    padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
+                                                    margin: EdgeInsets.only(bottom: 6),
+                                                    padding: EdgeInsets.symmetric(horizontal: 8.0, vertical: 6.0),
                                                     decoration: BoxDecoration(
-                                                      color: Colors.white,
-                                                      borderRadius: BorderRadius.circular(16.0),
-                                                      border: Border.all(color: Colors.grey.shade300, width: 0.5),
-                                                      boxShadow: [
-                                                        BoxShadow(
-                                                          color: Colors.black.withOpacity(0.02),
-                                                          blurRadius: 10.0,
-                                                          offset: Offset(0, 4),
-                                                        ),
-                                                      ],
+                                                      color: Colors.transparent,
+                                                      borderRadius: BorderRadius.circular(8.0),
+                                                      border: Border.all(color: Colors.grey.shade200, width: 1.0),
                                                     ),
                                                     child: Column(
                                                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1054,40 +1145,44 @@ class _GroupState extends State<Group> {
                                                           crossAxisAlignment: CrossAxisAlignment.center,
                                                           children: [
                                                             Text(
-                                                              "${activity[index]['sptx_splitcategory']['emoji'] ?? activity[index]['sptx_splitcategory']['name'][0]}",
-                                                              style: TextStyle(fontSize: 32),
+                                                              activity[index]['sptx_activitytype'] == 'repay'
+                                                                  ? "💸"
+                                                                  : (activity[index]['sptx_splitcategory'] is String
+                                                                      ? (activity[index]['sptx_splitcategory'].isNotEmpty ? activity[index]['sptx_splitcategory'][0] : "💰")
+                                                                      : (activity[index]['sptx_splitcategory']?['emoji'] ?? (activity[index]['sptx_splitcategory']?['name']?.isNotEmpty == true ? activity[index]['sptx_splitcategory']['name'][0] : "💰"))),
+                                                              style: TextStyle(fontSize: 24),
                                                             ),
-                                                            SizedBox(width: 12),
+                                                            SizedBox(width: 8),
                                                             Expanded(
                                                               child: Column(
                                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                                 children: [
                                                                   Text(
                                                                     "${activity[index]['sptx_splitreason']}",
-                                                                    style: TextStyle(fontFamily: 'Montserrat_600', fontSize: 16, color: Colors.black87),
+                                                                    style: TextStyle(fontFamily: 'Montserrat_600', fontSize: 13, color: Colors.black87),
                                                                     maxLines: 1,
                                                                     overflow: TextOverflow.ellipsis,
                                                                   ),
                                                                 ],
                                                               ),
                                                             ),
-                                                            SizedBox(width: 8),
+                                                            SizedBox(width: 6),
                                                             Column(
                                                               crossAxisAlignment: CrossAxisAlignment.end,
                                                               children: [
                                                                 Text(
                                                                   "${revealNickName(activity[index]['sptx_paykorecheuid'], activity[index]['sptx_paykorechename'], nicknames, true)} paid",
-                                                                  style: TextStyle(fontFamily: 'Montserrat_400', fontSize: 12, color: Colors.grey.shade700),
+                                                                  style: TextStyle(fontFamily: 'Montserrat_400', fontSize: 9, color: Colors.grey.shade700),
                                                                 ),
                                                                 Text(
                                                                   "₹ ${activity[index]['sptx_splittotalamount']}",
-                                                                  style: TextStyle(fontFamily: 'Montserrat_600', fontSize: 18, color: Colors.black87),
+                                                                  style: TextStyle(fontFamily: 'Montserrat_600', fontSize: 14, color: Colors.black87),
                                                                 ),
                                                               ],
                                                             ),
                                                           ],
                                                         ),
-                                                        SizedBox(height: 8),
+                                                        SizedBox(height: 2),
                                                         // Bottom Row with Avatars and Tags
                                                         Row(
                                                           children: [
@@ -1100,13 +1195,22 @@ class _GroupState extends State<Group> {
                                                                   avatars.add(
                                                                     Container(
                                                                       margin: EdgeInsets.only(right: 2),
-                                                                      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 1.5)),
+                                                                      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.grey.shade200, width: 1.5)),
                                                                       child: ClipRRect(
-                                                                        borderRadius: BorderRadius.circular(12),
-                                                                        child: RandomAvatar(
-                                                                          involvedUids[i],
-                                                                          height: 24,
-                                                                          width: 24,
+                                                                        borderRadius: BorderRadius.circular(9),
+                                                                        child: ColorFiltered(
+                                                                          colorFilter: const ColorFilter.mode(
+                                                                            Colors.grey,
+                                                                            BlendMode.saturation,
+                                                                          ),
+                                                                          child: Opacity(
+                                                                            opacity: 0.8,
+                                                                            child: RandomAvatar(
+                                                                              involvedUids[i],
+                                                                              height: 18,
+                                                                              width: 18,
+                                                                            ),
+                                                                          ),
                                                                         ),
                                                                       ),
                                                                     ),
@@ -1154,15 +1258,23 @@ class _GroupState extends State<Group> {
                                                                     : Row(children: [
                                                                         InkWell(
                                                                             onTap: () async {
-                                                                              await confirmSettlement(activity[index]).then((ans) {
+                                                                              await confirmSettlement(activity[index]).then((ans) async {
                                                                                 if (ans) {
                                                                                   SnackbarUtils.SimpleSnackBar(context: context, message: "Payment Confirmed", backgroundColor: AppColors.primary, textColor: AppColors.black);
                                                                                   hardRefreshForGeneratingDebtListAndCalculatingDelta();
-                                                                                  showSettlementCelebration(context, payerName: activity[index]['sptx_paykorechename'], amount: activity[index]['sptx_splittotalamount'].toString());
+                                                                                  String payerDisplayName = revealNickName(activity[index]['sptx_paykorecheuid'], activity[index]['sptx_paykorechename'], nicknames, false);
+                                                                                  await showSettlementCelebration(context, payerName: payerDisplayName, amount: activity[index]['sptx_splittotalamount'].toString());
+                                                                                  await syncTransactionWithNotebookDialog(
+                                                                                    activity[index]['sptx_splittotalamount'].toString(),
+                                                                                    "Repay",
+                                                                                    "Received payment from $payerDisplayName",
+                                                                                    widget.groupname,
+                                                                                    activity[index].id,
+                                                                                  );
                                                                                 }
                                                                               });
                                                                             },
-                                                                            child: Container(padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(16)), child: Text("Confirm", style: TextStyle(color: Colors.white, fontSize: 10, fontFamily: 'Montserrat_600')))),
+                                                                            child: Container(padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: AppColors.primary, border: Border.all(color: AppColors.primary), borderRadius: BorderRadius.circular(16)), child: Text("Confirm", style: TextStyle(color: Colors.white, fontSize: 10, fontFamily: 'Montserrat_600')))),
                                                                         SizedBox(width: 8),
                                                                         InkWell(
                                                                             onTap: () async {
@@ -1195,9 +1307,15 @@ class _GroupState extends State<Group> {
                                             );
                                           },
                                           separatorBuilder: (context, index) {
+                                            bool sameDay = false;
+                                            if (index + 1 < activity.length) {
+                                              DateTime d1 = DateTime.fromMillisecondsSinceEpoch(activity[index]['sptx_groupsplittimestamp'].seconds * 1000);
+                                              DateTime d2 = DateTime.fromMillisecondsSinceEpoch(activity[index + 1]['sptx_groupsplittimestamp'].seconds * 1000);
+                                              sameDay = d1.year == d2.year && d1.month == d2.month && d1.day == d2.day;
+                                            }
                                             return Divider(
                                               color: Colors.transparent,
-                                              height: 12.8,
+                                              height: sameDay ? 4.0 : 12.0,
                                             );
                                           },
                                         ),
@@ -1205,6 +1323,7 @@ class _GroupState extends State<Group> {
                                   (filteredDirectSettle.length == 0)
                                       ? NoDebtListPage()
                                       : ListView.builder(
+                                          padding: EdgeInsets.only(top: 16),
                                           shrinkWrap: true,
                                           physics: NeverScrollableScrollPhysics(),
                                           itemCount: filteredDirectSettle.length,
@@ -1217,6 +1336,7 @@ class _GroupState extends State<Group> {
                                   (filteredOptimizedSettle.length == 0)
                                       ? NoDebtListPage()
                                       : ListView.builder(
+                                          padding: EdgeInsets.only(top: 16),
                                           shrinkWrap: true,
                                           physics: NeverScrollableScrollPhysics(),
                                           itemCount: filteredOptimizedSettle.length,
@@ -1232,7 +1352,7 @@ class _GroupState extends State<Group> {
                         alignment: Alignment.bottomCenter,
                         child: Container(
                           height: 54,
-                          margin: EdgeInsets.only(bottom: 16, left: 80, right: 80),
+                          margin: EdgeInsets.only(bottom: 16, left: 40, right: 40),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(27),
@@ -1262,7 +1382,25 @@ class _GroupState extends State<Group> {
                         child: Container(
                           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                           decoration: BoxDecoration(color: Colors.transparent, borderRadius: BorderRadius.circular(20)),
-                          child: Text("Add", style: TextStyle(color: Colors.black87, fontFamily: 'Montserrat_400')),
+                          child: Text("Add", style: TextStyle(color: Colors.black87, fontFamily: 'Montserrat_400', fontSize: 13)),
+                        ),
+                      ),
+                      Container(width: 1, height: 24, color: Colors.grey.shade300),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  ActionCenter(groupid: widget.groupuid, groupname: widget.groupname),
+                            ),
+                          );
+                        },
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          decoration: BoxDecoration(color: Colors.transparent, borderRadius: BorderRadius.circular(20)),
+                          child: Text("Actions", style: TextStyle(color: Colors.black87, fontFamily: 'Montserrat_400', fontSize: 13)),
                         ),
                       ),
                       Container(width: 1, height: 24, color: Colors.grey.shade300),
@@ -1287,20 +1425,20 @@ class _GroupState extends State<Group> {
                                     Center(
                                       child: Container(
                                         width: 48,
-                                        height: 6,
-                                        margin: EdgeInsets.only(bottom: 16),
-                                        decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: BorderRadius.circular(3)),
+                                        height: 4,
+                                        margin: EdgeInsets.only(bottom: 24),
+                                        decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2)),
                                       ),
                                     ),
                                     Text(
                                       "Balance Summary",
                                       style: TextStyle(
                                         fontFamily: 'Montserrat_600',
-                                        fontSize: 22.0,
+                                        fontSize: 18.0,
                                         color: AppColors.black,
                                       ),
                                     ),
-                                    SizedBox(height: 8),
+                                    SizedBox(height: 6),
                                     Text(
                                       "Your current standing in this group",
                                       style: TextStyle(
@@ -1311,11 +1449,11 @@ class _GroupState extends State<Group> {
                                     ),
                                     SizedBox(height: 24),
                                     Container(
-                                      padding: EdgeInsets.all(20),
+                                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                                       decoration: BoxDecoration(
-                                        color: Colors.green.shade50,
-                                        borderRadius: BorderRadius.circular(24),
-                                        border: Border.all(color: Colors.green.shade100, width: 1),
+                                        color: Colors.grey.shade50,
+                                        borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(color: Colors.grey.shade200, width: 1),
                                       ),
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1323,26 +1461,26 @@ class _GroupState extends State<Group> {
                                           Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                              Text("You are owed", style: TextStyle(fontFamily: 'Montserrat_500', fontSize: 13, color: Colors.green.shade700)),
+                                              Text("You are owed", style: TextStyle(fontFamily: 'Montserrat_500', fontSize: 13, color: Colors.grey.shade700)),
                                               SizedBox(height: 4),
-                                              Text("₹ ${calculateAreOwedAmount(filteredOptimizedSettle)}", style: TextStyle(fontFamily: 'Montserrat_600', fontSize: 24, color: Colors.green.shade700)),
+                                              Text("₹ ${calculateAreOwedAmount(filteredOptimizedSettle)}", style: TextStyle(fontFamily: 'Montserrat_600', fontSize: 20, color: Colors.black87)),
                                             ],
                                           ),
                                           Container(
-                                            padding: EdgeInsets.all(12),
-                                            decoration: BoxDecoration(color: Colors.green.shade100, shape: BoxShape.circle),
-                                            child: Icon(Icons.arrow_downward_rounded, color: Colors.green.shade700, size: 24),
+                                            padding: EdgeInsets.all(10),
+                                            decoration: BoxDecoration(color: Colors.green.shade50, shape: BoxShape.circle, border: Border.all(color: Colors.green.shade100)),
+                                            child: Icon(Icons.arrow_downward_rounded, color: Colors.green.shade600, size: 20),
                                           )
                                         ],
                                       ),
                                     ),
                                     SizedBox(height: 16),
                                     Container(
-                                      padding: EdgeInsets.all(20),
+                                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                                       decoration: BoxDecoration(
-                                        color: Colors.red.shade50,
-                                        borderRadius: BorderRadius.circular(24),
-                                        border: Border.all(color: Colors.red.shade100, width: 1),
+                                        color: Colors.grey.shade50,
+                                        borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(color: Colors.grey.shade200, width: 1),
                                       ),
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1350,15 +1488,15 @@ class _GroupState extends State<Group> {
                                           Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                              Text("You owe", style: TextStyle(fontFamily: 'Montserrat_500', fontSize: 13, color: Colors.red.shade700)),
+                                              Text("You owe", style: TextStyle(fontFamily: 'Montserrat_500', fontSize: 13, color: Colors.grey.shade700)),
                                               SizedBox(height: 4),
-                                              Text("₹ ${calculateOweAmount(filteredOptimizedSettle)}", style: TextStyle(fontFamily: 'Montserrat_600', fontSize: 24, color: Colors.red.shade700)),
+                                              Text("₹ ${calculateOweAmount(filteredOptimizedSettle)}", style: TextStyle(fontFamily: 'Montserrat_600', fontSize: 20, color: Colors.black87)),
                                             ],
                                           ),
                                           Container(
-                                            padding: EdgeInsets.all(12),
-                                            decoration: BoxDecoration(color: Colors.red.shade100, shape: BoxShape.circle),
-                                            child: Icon(Icons.arrow_upward_rounded, color: Colors.red.shade700, size: 24),
+                                            padding: EdgeInsets.all(10),
+                                            decoration: BoxDecoration(color: Colors.red.shade50, shape: BoxShape.circle, border: Border.all(color: Colors.red.shade100)),
+                                            child: Icon(Icons.arrow_upward_rounded, color: Colors.red.shade600, size: 20),
                                           )
                                         ],
                                       ),
@@ -1375,7 +1513,7 @@ class _GroupState extends State<Group> {
                         child: Container(
                           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                           decoration: BoxDecoration(color: Colors.transparent, borderRadius: BorderRadius.circular(20)),
-                          child: Text("Summary", style: TextStyle(color: Colors.black87, fontFamily: 'Montserrat_400')),
+                          child: Text("Summary", style: TextStyle(color: Colors.black87, fontFamily: 'Montserrat_400', fontSize: 13)),
                         ),
                       ),
                     ],
@@ -1397,19 +1535,20 @@ class _GroupState extends State<Group> {
     String amount = transaction['sptx_transactionamount'].toString();
     String displayName = revealNickName(otherUid, otherName, nicknames, false);
 
-    Color cardColor = isOwedToMe ? Colors.green.shade50 : Colors.red.shade50;
-    Color iconBgColor = isOwedToMe ? Colors.green.shade100 : Colors.red.shade100;
-    Color textColor = isOwedToMe ? Colors.green.shade700 : Colors.red.shade700;
-    Color buttonColor = isOwedToMe ? AppColors.primary : AppColors.black;
+    Color cardColor = Colors.grey.shade50;
+    Color iconBgColor = Colors.grey.shade200;
+    Color buttonTextColor = isOwedToMe ? Colors.green.shade700 : Colors.red.shade700;
+    Color buttonBorderColor = isOwedToMe ? Colors.green.shade200 : Colors.red.shade200;
+    Color buttonBgColor = isOwedToMe ? Colors.green.shade50 : Colors.red.shade50;
 
     return Container(
-      margin: EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: iconBgColor, width: 1),
       ),
-      padding: EdgeInsets.all(16),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       child: Row(
         children: [
           Container(
@@ -1425,30 +1564,40 @@ class _GroupState extends State<Group> {
               ]
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(16),
               child: RandomAvatar(
                 otherUid,
-                height: 40,
-                width: 40,
+                height: 32,
+                width: 32,
               ),
             ),
           ),
-          SizedBox(width: 12),
+          SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   displayName,
-                  style: TextStyle(fontFamily: 'Montserrat_600', fontSize: 16, color: AppColors.black),
+                  style: TextStyle(fontFamily: 'Montserrat_600', fontSize: 14, color: Colors.black87),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(height: 4),
-                Text(
-                  isOwedToMe ? "Owes you ₹$amount" : "You owe ₹$amount",
-                  style: TextStyle(fontFamily: 'Montserrat_600', fontSize: 13, color: textColor),
-                ),
+                SizedBox(height: 2),
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: isOwedToMe ? "Owes you " : "You owe ",
+                        style: TextStyle(fontFamily: 'Montserrat_500', fontSize: 11, color: Colors.grey.shade600),
+                      ),
+                      TextSpan(
+                        text: "₹$amount",
+                        style: TextStyle(fontFamily: 'Montserrat_600', fontSize: 12, color: Colors.black87),
+                      ),
+                    ]
+                  )
+                )
               ],
             ),
           ),
@@ -1462,24 +1611,18 @@ class _GroupState extends State<Group> {
             },
             borderRadius: BorderRadius.circular(8),
             child: Container(
-              padding: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+              padding: EdgeInsets.symmetric(vertical: 6, horizontal: 14),
               decoration: BoxDecoration(
-                color: buttonColor,
+                color: buttonBgColor,
                 borderRadius: BorderRadius.circular(8),
-                boxShadow: [
-                  BoxShadow(
-                    color: buttonColor.withOpacity(0.3),
-                    blurRadius: 8,
-                    offset: Offset(0, 2),
-                  )
-                ]
+                border: Border.all(color: buttonBorderColor)
               ),
               child: Text(
                 "Settle",
                 style: TextStyle(
                   fontFamily: 'Montserrat_600',
-                  color: Colors.white,
-                  fontSize: 13,
+                  color: buttonTextColor,
+                  fontSize: 12,
                 ),
               ),
             ),

@@ -59,6 +59,10 @@ class _EditNotebookTrasnsactionState extends State<EditNotebookTrasnsaction> {
       latest['nkbs_category'] = category;
       latest['nkbs_reason'] = reason;
       latest['nkbs_description'] = description;
+      // Mark as manually edited so re-sync can detect a conflict
+      if (latest['nkbs_sync'] == true) {
+        latest['nkbs_manually_edited'] = true;
+      }
 
       try {
         FirebaseFirestore.instance.runTransaction((firebaseTransaction) async {

@@ -153,7 +153,6 @@ class _GroupsCollectionState extends State<GroupsCollection> {
                                                 SizedBox(height: 12.0),
                                                 AppOutlinedActionButton(
                                                   label: 'View More',
-                                                  icon: Icons.arrow_forward,
                                                   onTap: () {
                                                     Navigator.push(
                                                       context,

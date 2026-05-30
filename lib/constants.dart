@@ -349,6 +349,7 @@ class SnackbarUtils {
         elevation: 0,
         behavior: SnackBarBehavior.floating,
         backgroundColor: Colors.transparent,
+        margin: const EdgeInsets.only(bottom: 0, left: 16, right: 16),
         content: AwesomeSnackbarContent(
           title: title,
           message: message,
@@ -366,7 +367,7 @@ class SnackbarUtils {
     }
   }
 
-  static void SimpleSnackBar({
+  static void SimpleSnackBar ({
     required BuildContext context,
     required String message,
     required Color backgroundColor,
@@ -380,7 +381,7 @@ class SnackbarUtils {
           message,
           style: TextStyle(color: textColor),
         ),
-        duration: duration, // Set the timer for the SnackBar
+        duration: duration,
       ));
     }
   }
@@ -431,7 +432,7 @@ class SomethingNullPage extends StatelessWidget {
             SizedBox(
               height: 16,
             ),
-            Text("Some data did not load please retry again !!", style: const TextStyle(color: AppColors.black, fontFamily: 'Montserrat_400', fontSize: 12.8)),
+            Text('Some data did not load please retry again !!', style: const TextStyle(color: AppColors.black, fontFamily: 'Montserrat_400', fontSize: 12.8)),
             SizedBox(
               height: 36,
             ),
@@ -473,7 +474,7 @@ class ErrorSnapshotPage extends StatelessWidget {
             SizedBox(
               height: 16,
             ),
-            Text("Some error occured please try again !!", style: const TextStyle(color: AppColors.black, fontFamily: 'Montserrat_400', fontSize: 12.8)),
+            Text('Some error occured please try again !!', style: const TextStyle(color: AppColors.black, fontFamily: 'Montserrat_400', fontSize: 12.8)),
             SizedBox(
               height: 36,
             ),
@@ -483,7 +484,6 @@ class ErrorSnapshotPage extends StatelessWidget {
     );
   }
 }
-
 //  connecting
 class ConnectingPage extends StatefulWidget {
   const ConnectingPage({super.key});

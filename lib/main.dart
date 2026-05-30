@@ -22,6 +22,14 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'MoneyMynd',
       debugShowCheckedModeBanner: false,
+      builder: (context, child) {
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(1.0), // Lock text scale to 1.0
+          ),
+          child: child!,
+        );
+      },
       theme: ThemeData(
         fontFamilyFallback: const ['AppleColorEmoji'],
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF008B8B)), //Colors.pinkAccent),

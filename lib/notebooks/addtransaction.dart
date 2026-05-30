@@ -170,24 +170,56 @@ class _AddTransactionState extends State<AddTransaction> {
                               _showDropdown = !_showDropdown;
                             });
                           },
+                          borderRadius: BorderRadius.circular(12),
                           child: Container(
                             decoration: BoxDecoration(
-                              // color: Colors.greenAccent,
-                              borderRadius: BorderRadius.circular(48),
-                              border: Border.all(color: AppColors.black),
+                              color: Colors.grey.shade50,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.grey.shade300),
                             ),
-                            padding: EdgeInsets.symmetric(horizontal: 16.0),
-                            height: 48,
+                            padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  (_category == '' ? 'Dropdown Button' : _category),
-                                  style: TextStyle(fontSize: 12.8, fontFamily: 'Montserrat_400', color: AppColors.black),
+                                // Avatar block
+                                Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: _category.isEmpty ? Colors.grey.shade200 : AppColors.primary.withOpacity(0.15),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      _category.isEmpty ? '?' : _category[0].toUpperCase(),
+                                      style: TextStyle(fontFamily: 'Montserrat_600', fontSize: 16, color: _category.isEmpty ? Colors.grey.shade600 : AppColors.primary),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        "Category",
+                                        style: TextStyle(fontSize: 11, fontFamily: 'Montserrat_500', color: Colors.grey.shade500),
+                                      ),
+                                      SizedBox(height: 2),
+                                      Text(
+                                        _category.isEmpty ? 'Select category...' : _category,
+                                        style: TextStyle(
+                                          fontSize: 15, 
+                                          fontFamily: _category.isEmpty ? 'Montserrat_400' : 'Montserrat_600', 
+                                          color: _category.isEmpty ? Colors.grey.shade600 : AppColors.black,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                                 Icon(
-                                  (_showDropdown ? Icons.arrow_drop_up : Icons.arrow_drop_down),
-                                  color: AppColors.black,
+                                  _showDropdown ? Icons.keyboard_arrow_up_rounded : Icons.unfold_more_rounded,
+                                  color: Colors.grey.shade400,
+                                  size: 24,
                                 ),
                               ],
                             ),
@@ -195,66 +227,96 @@ class _AddTransactionState extends State<AddTransaction> {
                         ),
                         if (_showDropdown)
                           Container(
-                            margin: EdgeInsets.symmetric(vertical: 16.0),
-                            padding: EdgeInsets.only(right: 16.0, left: 16.0, bottom: 16.0),
+                            margin: EdgeInsets.only(top: 8.0, bottom: 16.0),
+                            padding: EdgeInsets.all(8.0),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8.0),
-                              // color: Color(0xFF1D2135),
-                              color: AppColors.secondary,
+                              borderRadius: BorderRadius.circular(12.0),
+                              color: Colors.white,
+                              border: Border.all(color: Colors.grey.shade200),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.04),
+                                  blurRadius: 12,
+                                  offset: Offset(0, 4),
+                                ),
+                              ],
                             ),
                             child: ListView.builder(
-                                shrinkWrap: true,
-                                physics: NeverScrollableScrollPhysics(),
-                                itemCount: widget.notebookcategories.length,
-                                itemBuilder: (context, index) {
-                                  return InkWell(
-                                    onTap: () {
-                                      setState(() {
-                                        _category = widget.notebookcategories[index];
-                                        _showDropdown = false;
-                                      });
-                                    },
-                                    child: Container(
-                                      padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                                      decoration: BoxDecoration(
-                                          color: AppColors.background,
-                                          borderRadius: BorderRadius.circular(8.0),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.black26,
-                                              offset: Offset(1, 2),
-                                              blurRadius: 4,
-                                            ),
-                                          ],
-                                          border: Border.all(width: 0.5, color: AppColors.primary)),
-                                      margin: EdgeInsets.only(top: 8.0),
-                                      child: Text(
-                                        '${widget.notebookcategories[index]}',
-                                        style: TextStyle(color: AppColors.black, fontFamily: 'Montserrat_400', fontSize: 12.8),
-                                      ),
+                              shrinkWrap: true,
+                              physics: NeverScrollableScrollPhysics(),
+                              itemCount: widget.notebookcategories.length,
+                              itemBuilder: (context, index) {
+                                String cat = widget.notebookcategories[index];
+                                bool isSelected = _category == cat;
+                                return InkWell(
+                                  onTap: () {
+                                    setState(() {
+                                      _category = cat;
+                                      _showDropdown = false;
+                                    });
+                                  },
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
+                                    decoration: BoxDecoration(
+                                      color: isSelected ? Colors.grey.shade50 : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(8.0),
                                     ),
-                                  );
-                                }),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 32,
+                                          height: 32,
+                                          decoration: BoxDecoration(
+                                            color: isSelected ? AppColors.primary.withOpacity(0.15) : Colors.grey.shade100,
+                                            borderRadius: BorderRadius.circular(6),
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              cat[0].toUpperCase(),
+                                              style: TextStyle(fontFamily: 'Montserrat_600', fontSize: 13, color: isSelected ? AppColors.primary : Colors.grey.shade600),
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(width: 12),
+                                        Expanded(
+                                          child: Text(
+                                            cat,
+                                            style: TextStyle(color: isSelected ? AppColors.black : Colors.grey.shade700, fontFamily: isSelected ? 'Montserrat_600' : 'Montserrat_500', fontSize: 14),
+                                          ),
+                                        ),
+                                        if (isSelected)
+                                          Icon(
+                                            Icons.check_circle_rounded,
+                                            color: AppColors.primary,
+                                            size: 20,
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
                         CustomTextField(
                           controller: _amountController,
                           hintText: 'Amount',
                           labelText: 'Amount* [Enter reasonable amount]',
-                          prefixIcon: Icons.currency_rupee_rounded,
+                          prefixIcon: Icons.account_balance_wallet_outlined,
                           keyboardType: TextInputType.number,
                         ),
                         CustomTextField(
                           controller: _reasonController,
                           hintText: 'Dinner with Jack',
                           labelText: 'Reason* [Max 20 characters]',
-                          prefixIcon: Icons.catching_pokemon,
+                          prefixIcon: Icons.label_outline_rounded,
                           keyboardType: TextInputType.text,
                         ),
                         CustomTextField(
                           controller: _descriptionController,
                           hintText: 'Description',
                           labelText: 'Description',
-                          prefixIcon: Icons.description_outlined,
+                          prefixIcon: Icons.notes_rounded,
                           keyboardType: TextInputType.text,
                         ),
                         SizedBox(height: 16),
@@ -263,15 +325,18 @@ class _AddTransactionState extends State<AddTransaction> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text('Recurring Expense?', style: TextStyle(fontFamily: 'Montserrat_500', color: AppColors.black)),
-                              Switch(
-                                value: _isRecurring,
-                                activeColor: AppColors.primary,
-                                onChanged: (value) {
-                                  setState(() {
-                                    _isRecurring = value;
-                                  });
-                                },
+                              Text('Recurring Expense?', style: TextStyle(fontFamily: 'Montserrat_500', color: Colors.grey.shade600, fontSize: 13)),
+                              Transform.scale(
+                                scale: 0.8,
+                                child: Switch(
+                                  value: _isRecurring,
+                                  activeColor: AppColors.primary,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      _isRecurring = value;
+                                    });
+                                  },
+                                ),
                               )
                             ],
                           ),
@@ -282,16 +347,17 @@ class _AddTransactionState extends State<AddTransaction> {
                             padding: EdgeInsets.symmetric(horizontal: 16.0),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: AppColors.black),
+                              border: Border.all(color: Colors.grey.shade300),
                             ),
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton<String>(
                                 isExpanded: true,
                                 value: _recurringInterval,
+                                icon: Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey.shade500),
                                 items: _intervals.map((String value) {
                                   return DropdownMenuItem<String>(
                                     value: value,
-                                    child: Text(value.toUpperCase(), style: TextStyle(fontFamily: 'Montserrat_400', fontSize: 14)),
+                                    child: Text(value.toUpperCase(), style: TextStyle(fontFamily: 'Montserrat_500', fontSize: 13, color: AppColors.black)),
                                   );
                                 }).toList(),
                                 onChanged: (newValue) {

@@ -58,12 +58,14 @@ class SettlementService {
               List.from(groupActivityFromFirestore);
           dynamic splitmap = {};
 
-          final payerUid = record['sptx_paykorecheuid'];
-          final payerUsername = record['sptx_paykorechename'] ??
-              record['sptx_paykorecheusername'];
-          final payeeUid = record['sptx_returnkorbeuid'];
-          final payeeUsername = record['sptx_returnkorbename'] ??
+          // SWAP logic: When a user settles a debt, the person who originally owed the money (sptx_returnkorbe) 
+          // is now the one making the payment (sptx_paykoreche), and vice-versa.
+          final payerUid = record['sptx_returnkorbeuid'];
+          final payerUsername = record['sptx_returnkorbename'] ??
               record['sptx_returnkorbeusername'];
+          final payeeUid = record['sptx_paykorecheuid'];
+          final payeeUsername = record['sptx_paykorechename'] ??
+              record['sptx_paykorecheusername'];
 
           splitmap[payerUid] = transactionAmount;
 
@@ -109,7 +111,8 @@ class SettlementService {
       });
       return transactionid;
     } catch (e) {
-      return null;
+      print("SettlementService ERROR: $e");
+      rethrow;
     }
   }
 
@@ -358,7 +361,8 @@ class SettlementService {
       });
       return true;
     } catch (e) {
-      return false;
+      print("SettlementService CONFIRM ERROR: $e");
+      rethrow;
     }
   }
 }

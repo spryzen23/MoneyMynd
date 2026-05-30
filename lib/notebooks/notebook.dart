@@ -47,6 +47,7 @@ class _NotebookState extends State<Notebook> {
   int _tabindex = 4;
 
   bool _tabs = true;
+  bool _isBalanceExpanded = false;
   bool _loading = false;
 
   bool _star = false;
@@ -294,8 +295,10 @@ class _NotebookState extends State<Notebook> {
                           child: Scaffold(
                             backgroundColor: AppColors.background,
                             extendBody: true,
-                            body: SingleChildScrollView(
-                              child: Container(
+                            body: Stack(
+                              children: [
+                                SingleChildScrollView(
+                                  child: Container(
                                   margin: EdgeInsets.only(top: 48.0, bottom: 32.0),
                                   padding: EdgeInsets.only(left: 12.0, right: 12.0),
                                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -392,15 +395,19 @@ class _NotebookState extends State<Notebook> {
 
                                     if (_showcategory)
                                       Container(
-                                        margin: EdgeInsets.only(top: 16.0),
-                                        padding: EdgeInsets.all(
-                                          16.0,
-                                        ),
+                                        margin: EdgeInsets.only(top: 12.0),
+                                        padding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
                                         decoration: BoxDecoration(
-                                          border: Border.all(width: 0.5, color: AppColors.black),
-                                          borderRadius: BorderRadius.only(topLeft: Radius.circular(16), bottomLeft: Radius.circular(16), bottomRight: Radius.circular(16)),
-                                          // color: Color(0xFF1D2135),
-                                          color: Colors.grey[50],
+                                          border: Border.all(width: 1.0, color: Colors.grey.shade200),
+                                          borderRadius: BorderRadius.circular(16),
+                                          color: Colors.white,
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.black.withOpacity(0.04),
+                                              blurRadius: 10,
+                                              offset: Offset(0, 4),
+                                            ),
+                                          ],
                                         ),
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -408,105 +415,93 @@ class _NotebookState extends State<Notebook> {
                                             Row(
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
-                                                Text(
-                                                  "Show only starred transactions ?",
-                                                  style: TextStyle(fontSize: 12),
+                                                Row(
+                                                  children: [
+                                                    Icon(Icons.star_rounded, color: const Color(0xFFFFBF00), size: 18),
+                                                    SizedBox(width: 8),
+                                                    Text(
+                                                      "Show only starred",
+                                                      style: TextStyle(fontSize: 13, fontFamily: 'Montserrat_500', color: AppColors.black),
+                                                    ),
+                                                  ],
                                                 ),
-                                                SizedBox(
-                                                  width: 8,
+                                                Transform.scale(
+                                                  scale: 0.8,
+                                                  child: Switch(
+                                                    value: _star,
+                                                    activeColor: const Color(0xFFFFBF00),
+                                                    onChanged: (val) {
+                                                      setState(() { _star = val; });
+                                                    },
+                                                  ),
                                                 ),
-                                                InkWell(
-                                                  onTap: () {
-                                                    setState(() {
-                                                      _star = !_star;
-                                                    });
-                                                  },
-                                                  child: _star
-                                                      ? Icon(
-                                                          Icons.star_outline_rounded,
-                                                          color: AppColors.primary,
-                                                          weight: 0.2,
-                                                          size: 19.6,
-                                                        )
-                                                      : Icon(
-                                                          Icons.star_outline_rounded,
-                                                          weight: 0.2,
-                                                          size: 19.6,
-                                                        ),
-                                                )
                                               ],
                                             ),
-                                            SizedBox(
-                                              height: 4,
-                                            ),
+                                            Divider(color: Colors.grey.shade100, height: 8),
                                             Row(
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
-                                                Text(
-                                                  "Show only synced transactions ?",
-                                                  style: TextStyle(fontSize: 12),
+                                                Row(
+                                                  children: [
+                                                    Icon(Icons.sync_rounded, color: AppColors.primary, size: 18),
+                                                    SizedBox(width: 8),
+                                                    Text(
+                                                      "Show only synced",
+                                                      style: TextStyle(fontSize: 13, fontFamily: 'Montserrat_500', color: AppColors.black),
+                                                    ),
+                                                  ],
                                                 ),
-                                                SizedBox(
-                                                  width: 8,
-                                                ),
-                                                InkWell(
-                                                  onTap: () {
-                                                    setState(() {
-                                                      _sync = !_sync;
-                                                    });
-                                                  },
-                                                  child: _sync
-                                                      ? Icon(
-                                                          Icons.sync_rounded,
-                                                          color: AppColors.primary,
-                                                          weight: 0.2,
-                                                          size: 18.0,
-                                                        )
-                                                      : Icon(
-                                                          Icons.sync_rounded,
-                                                          weight: 0.2,
-                                                          size: 18.0,
-                                                        ),
+                                                Transform.scale(
+                                                  scale: 0.8,
+                                                  child: Switch(
+                                                    value: _sync,
+                                                    activeColor: AppColors.primary,
+                                                    onChanged: (val) {
+                                                      setState(() { _sync = val; });
+                                                    },
+                                                  ),
                                                 ),
                                               ],
                                             ),
+                                            Divider(color: Colors.grey.shade100, height: 12),
                                             Container(
-                                              padding: EdgeInsets.symmetric(vertical: 8),
-                                              child: Text("Categories filter", style: TextStyle(color: AppColors.black, fontFamily: "Montserrat_600", fontSize: 10.8)),
+                                              padding: EdgeInsets.only(bottom: 8),
+                                              child: Text("Categories filter", style: TextStyle(color: Colors.grey.shade500, fontFamily: "Montserrat_600", fontSize: 11)),
                                             ),
-                                            ListView.separated(
-                                              padding: EdgeInsets.zero,
-                                              shrinkWrap: true,
-                                              physics: NeverScrollableScrollPhysics(),
-                                              itemCount: firebasecategories.length,
-                                              itemBuilder: (context, index) {
+                                            Wrap(
+                                              spacing: 6.0,
+                                              runSpacing: 6.0,
+                                              children: firebasecategories.map<Widget>((category) {
+                                                bool isSelected = !_deselectedcategories.contains(category);
                                                 return InkWell(
                                                   onTap: () {
                                                     setState(() {
-                                                      // _category = firebasecategories[index];
-                                                      // _showDropdown = false;
-                                                      if (_deselectedcategories.contains(firebasecategories[index])) {
-                                                        _deselectedcategories.removeWhere((item) => item == '${firebasecategories[index]}');
+                                                      if (isSelected) {
+                                                        _deselectedcategories.add(category);
                                                       } else {
-                                                        _deselectedcategories.add(firebasecategories[index]);
+                                                        _deselectedcategories.removeWhere((item) => item == '$category');
                                                       }
                                                     });
                                                   },
+                                                  borderRadius: BorderRadius.circular(20),
                                                   child: Container(
-                                                    padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                                                    decoration: BoxDecoration(color: (_deselectedcategories.contains(firebasecategories[index])) ? AppColors.background : AppColors.secondary, borderRadius: BorderRadius.circular(8.0), boxShadow: []),
+                                                    padding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
+                                                    decoration: BoxDecoration(
+                                                      color: isSelected ? AppColors.primary.withOpacity(0.1) : Colors.grey.shade50,
+                                                      border: Border.all(color: isSelected ? AppColors.primary.withOpacity(0.5) : Colors.grey.shade200),
+                                                      borderRadius: BorderRadius.circular(20.0),
+                                                    ),
                                                     child: Text(
-                                                      '${firebasecategories[index]}',
-                                                      style: TextStyle(color: AppColors.black, fontFamily: 'Montserrat_400', fontSize: 12.0),
+                                                      '$category',
+                                                      style: TextStyle(
+                                                        color: isSelected ? AppColors.primary : Colors.grey.shade600, 
+                                                        fontFamily: isSelected ? 'Montserrat_600' : 'Montserrat_500', 
+                                                        fontSize: 12.0
+                                                      ),
                                                     ),
                                                   ),
                                                 );
-                                              },
-                                              separatorBuilder: (context, index) {
-                                                return SizedBox(
-                                                  height: 8,
-                                                );
-                                              },
+                                              }).toList(),
                                             ),
                                           ],
                                         ),
@@ -785,44 +780,14 @@ class _NotebookState extends State<Notebook> {
                                     ),
 
                                     SizedBox(
-                                      height: 16.0,
+                                      height: 8.0,
                                     ),
 
                                     if (_tabs)
                                       Container(
-                                        margin: EdgeInsets.only(top: 24.0),
+                                        margin: EdgeInsets.only(top: 8.0),
                                         child: Column(
                                           children: [
-                                            Text(
-                                              'Balance',
-                                              style: TextStyle(fontFamily: 'Montserrat_600', color: AppColors.black, fontSize: 24.0),
-                                            ),
-                                            Text(
-                                              'Get details of current balance here',
-                                              style: TextStyle(fontFamily: 'Montserrat_400', color: AppColors.black, fontSize: 12.0),
-                                            ),
-                                            Container(
-                                                margin: EdgeInsets.only(top: 24.0, bottom: 32.0),
-                                                height: 64,
-                                                // color: Color(0xFF1D2135),
-                                                child: Center(
-                                                    child: Row(
-                                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                                  children: [
-                                                    Text(
-                                                      'Expenditure',
-                                                      style: TextStyle(fontFamily: 'Montserrat_600', color: AppColors.black, fontSize: 16),
-                                                    ),
-                                                    Text(
-                                                      ':',
-                                                      style: TextStyle(fontFamily: 'Montserrat_600', color: AppColors.black, fontSize: 16),
-                                                    ),
-                                                    Text(
-                                                      "₹${expenses['nkbs_amount']}",
-                                                      style: TextStyle(fontFamily: 'Montserrat_600', color: AppColors.black, fontSize: 16),
-                                                    ),
-                                                  ],
-                                                ))),
                                             Container(
                                               child: Text(
                                                 'Transactions',
@@ -858,13 +823,41 @@ class _NotebookState extends State<Notebook> {
                                                           Slidable(
                                                             startActionPane: ActionPane(
                                                               motion: StretchMotion(),
+                                                              extentRatio: 0.6, // Increased from 0.5 to prevent "Trace" text from cutting off
                                                               children: [
+                                                                // Star action — yellow, left side, half width
+                                                                Builder(builder: (ctx) {
+                                                                  String txnId = transactions[index]['nkbs_transactionuuid'];
+                                                                  bool actualIsStar = transactions[index]['nkbs_isstar'] ?? false;
+                                                                  bool displayIsStar = _optimisticStarState.containsKey(txnId) ? _optimisticStarState[txnId]! : actualIsStar;
+                                                                  return SlidableAction(
+                                                                    onPressed: (context) {
+                                                                      setState(() {
+                                                                        _optimisticStarState[txnId] = !displayIsStar;
+                                                                      });
+                                                                      togglestar(txnId).then((ans) {
+                                                                        if (ans) {
+                                                                          SnackbarUtils.SimpleSnackBar(context: context, message: displayIsStar ? "Unstarred transaction" : "Starred transaction", backgroundColor: AppColors.black, textColor: AppColors.white);
+                                                                        } else {
+                                                                          setState(() {
+                                                                            _optimisticStarState[txnId] = displayIsStar;
+                                                                          });
+                                                                          SnackbarUtils.SimpleSnackBar(context: context, message: "Failed to star the transaction !!", backgroundColor: AppColors.white, textColor: AppColors.error);
+                                                                        }
+                                                                      });
+                                                                    },
+                                                                    backgroundColor: const Color(0xFFFFBF00),
+                                                                    foregroundColor: Colors.white,
+                                                                    icon: displayIsStar ? Icons.star_rounded : Icons.star_outline_rounded,
+                                                                    label: displayIsStar ? 'Unstar' : 'Star',
+                                                                  );
+                                                                }),
                                                                 (transactions[index]['nkbs_sync'])
                                                                     ? SlidableAction(
                                                                         onPressed: (context) => tracegrouptransaction(transactions[index]['nkbs_syncdetails']['sptx_syncgroupuid'], transactions[index]['nkbs_syncdetails']['sptx_syncgrouptransaction']),
                                                                         backgroundColor: AppColors.black,
                                                                         label: 'Trace',
-                                                                        icon: Icons.abc,
+                                                                        icon: Icons.route_rounded, // Replaced Icons.abc
                                                                       )
                                                                     : SlidableAction(
                                                                         onPressed: (context) => {
@@ -882,17 +875,18 @@ class _NotebookState extends State<Notebook> {
                                                                         },
                                                                         backgroundColor: AppColors.primary,
                                                                         label: 'Edit',
-                                                                        icon: Icons.abc,
+                                                                        icon: Icons.edit_rounded, // Replaced Icons.abc
                                                                       ),
                                                               ],
                                                             ),
                                                             endActionPane: ActionPane(
                                                               motion: BehindMotion(),
+                                                              extentRatio: 0.6, // Also increased for consistency
                                                               children: [
                                                                 SlidableAction(
                                                                   onPressed: (context) => deletetransaction(transactions[index]['nkbs_transactionuuid']),
                                                                   backgroundColor: AppColors.error,
-                                                                  label: (transactions[index]['nkbs_sync']) ? 'Del' : 'Delete',
+                                                                  label: 'Delete',
                                                                   icon: Icons.delete_outline_rounded,
                                                                 ),
                                                                 if (transactions[index]['nkbs_sync'])
@@ -912,7 +906,7 @@ class _NotebookState extends State<Notebook> {
                                                                     },
                                                                     backgroundColor: AppColors.primary,
                                                                     label: 'Edit',
-                                                                    icon: Icons.abc,
+                                                                    icon: Icons.edit_rounded, // Replaced Icons.abc
                                                                   ),
                                                               ],
                                                             ),
@@ -923,94 +917,146 @@ class _NotebookState extends State<Notebook> {
                                                                 direction: FlipDirection.HORIZONTAL,
                                                                 // default
                                                                 front: Container(
-                                                                  padding: EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+                                                                  padding: EdgeInsets.only(left: 16.0, right: 16.0, top: 10.0, bottom: 14.0),
                                                                   decoration: BoxDecoration(
-                                                                      // color: Color(0xFF1D2135),
-                                                                      border: Border.all(width: 1.0),
-                                                                      borderRadius: BorderRadius.circular(4.0)),
-                                                                  height: 72,
+                                                                    color: Colors.white,
+                                                                    border: Border.all(color: Colors.grey.shade100),
+                                                                    borderRadius: BorderRadius.circular(12.0),
+                                                                    boxShadow: [
+                                                                      BoxShadow(
+                                                                        color: Colors.black.withOpacity(0.02),
+                                                                        blurRadius: 4,
+                                                                        offset: Offset(0, 1),
+                                                                      ),
+                                                                    ],
+                                                                  ),
                                                                   alignment: Alignment.center,
                                                                   child: Column(
+                                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                                    mainAxisSize: MainAxisSize.min,
                                                                     children: [
+                                                                      // Top row: Reason and Amount
                                                                       Row(
                                                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                                         children: [
+                                                                          Expanded(
+                                                                            child: Text(
+                                                                              '${transactions[index]['nkbs_reason']}',
+                                                                              style: TextStyle(color: AppColors.black, fontFamily: 'Montserrat_500', fontSize: 15.0),
+                                                                              maxLines: 1,
+                                                                              overflow: TextOverflow.ellipsis,
+                                                                            ),
+                                                                          ),
+                                                                          SizedBox(width: 8),
+                                                                          Text(
+                                                                            '₹${transactions[index]['nkbs_amount']}',
+                                                                            style: TextStyle(color: AppColors.black, fontFamily: 'Montserrat_600', fontSize: 16.0),
+                                                                          ),
+                                                                        ],
+                                                                      ),
+                                                                      SizedBox(height: 8.0),
+                                                                      // Bottom row: Tags (Category, Synced, Star)
+                                                                      Row(
+                                                                        children: [
+                                                                          // Category Tag
+                                                                          Container(
+                                                                            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                                            decoration: BoxDecoration(
+                                                                              color: Colors.grey.shade100,
+                                                                              borderRadius: BorderRadius.circular(12),
+                                                                              border: Border.all(color: Colors.cyan, width: 1.0),
+                                                                            ),
+                                                                            child: Text(
+                                                                              '${transactions[index]['nkbs_category']}',
+                                                                              style: TextStyle(color: Colors.cyan.shade700, fontFamily: 'Montserrat_600', fontSize: 10.0),
+                                                                            ),
+                                                                          ),
+                                                                          // Synced Tag
+                                                                          if (transactions[index]['nkbs_sync'] == true)
+                                                                            Padding(
+                                                                              padding: const EdgeInsets.only(left: 8.0),
+                                                                              child: Container(
+                                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                                                decoration: BoxDecoration(
+                                                                                  color: AppColors.primary.withOpacity(0.1),
+                                                                                  borderRadius: BorderRadius.circular(12),
+                                                                                ),
+                                                                                child: Row(
+                                                                                  children: [
+                                                                                    Icon(Icons.sync, size: 10, color: AppColors.primary),
+                                                                                    SizedBox(width: 4),
+                                                                                    Text(
+                                                                                      "Synced",
+                                                                                      style: TextStyle(color: AppColors.primary, fontFamily: 'Montserrat_600', fontSize: 10.0),
+                                                                                    ),
+                                                                                  ],
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                          // Star Indicator
                                                                           Builder(
-                                                                            builder: (context) {
-                                                                              bool actualIsStar = transactions[index]['nkbs_isstar'];
+                                                                            builder: (ctx) {
                                                                               String txnId = transactions[index]['nkbs_transactionuuid'];
+                                                                              bool actualIsStar = transactions[index]['nkbs_isstar'] ?? false;
                                                                               bool displayIsStar = _optimisticStarState.containsKey(txnId) ? _optimisticStarState[txnId]! : actualIsStar;
                                                                               
-                                                                              return InkWell(
-                                                                                child: Icon(
-                                                                                  Icons.star_rounded,
-                                                                                  size: 16,
-                                                                                  color: displayIsStar ? AppColors.primary : Colors.grey,
+                                                                              if (!displayIsStar) return SizedBox.shrink(); // Hide if not starred
+                                                                              
+                                                                              return Padding(
+                                                                                padding: const EdgeInsets.only(left: 8.0),
+                                                                                child: Container(
+                                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                                                  decoration: BoxDecoration(
+                                                                                    color: const Color(0xFFFFBF00).withOpacity(0.15),
+                                                                                    borderRadius: BorderRadius.circular(12),
+                                                                                  ),
+                                                                                  child: Row(
+                                                                                    children: [
+                                                                                      Icon(Icons.star_rounded, size: 10, color: const Color(0xFFFFBF00)),
+                                                                                      SizedBox(width: 4),
+                                                                                      Text(
+                                                                                        "Starred",
+                                                                                        style: TextStyle(color: const Color(0xFFD49E00), fontFamily: 'Montserrat_600', fontSize: 10.0),
+                                                                                      ),
+                                                                                    ],
+                                                                                  ),
                                                                                 ),
-                                                                                onTap: () {
-                                                                                  setState(() {
-                                                                                    _optimisticStarState[txnId] = !displayIsStar;
-                                                                                  });
-                                                                                  
-                                                                                  togglestar(txnId).then((ans) {
-                                                                                    if (ans) {
-                                                                                      SnackbarUtils.SimpleSnackBar(context: context, message: "Starred transaction successfully !!", backgroundColor: AppColors.black, textColor: AppColors.white);
-                                                                                    } else {
-                                                                                      setState(() {
-                                                                                        _optimisticStarState[txnId] = displayIsStar; // revert
-                                                                                      });
-                                                                                      SnackbarUtils.SimpleSnackBar(context: context, message: "Failed to star the transaction !!", backgroundColor: AppColors.white, textColor: AppColors.error);
-                                                                                    }
-                                                                                  });
-                                                                                },
                                                                               );
                                                                             }
                                                                           ),
-                                                                          Container(
-                                                                            decoration: BoxDecoration(
-                                                                                // color: Color(0xFF161927),
-                                                                                // border: Border.all(width: 1.0),
-                                                                                borderRadius: BorderRadius.circular(8)),
-                                                                            padding: EdgeInsets.symmetric(horizontal: 8),
-                                                                            child: Text(
-                                                                              // "Category",
-                                                                              // "${snapshot.data?.data?['transactions'][index].amount}",
-                                                                              '${transactions[index]['nkbs_category']}',
-                                                                              style: TextStyle(color: AppColors.black, fontFamily: 'Montserrat_400', fontSize: 12.0),
-                                                                            ),
-                                                                          ),
                                                                         ],
                                                                       ),
-                                                                      SizedBox(
-                                                                        height: 12.0,
-                                                                      ),
-                                                                      Row(
-                                                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                                        children: [
-                                                                          Text(
-                                                                            '${transactions[index]['nkbs_reason']}',
-                                                                            style: TextStyle(color: AppColors.black, fontFamily: 'Montserrat_400', fontSize: 16.0),
-                                                                          ),
-                                                                          Text(
-                                                                            '₹${transactions[index]['nkbs_amount']}',
-                                                                            style: TextStyle(color: AppColors.black, fontFamily: 'Montserrat_500', fontSize: 16.0),
-                                                                          ),
-                                                                        ],
-                                                                      )
                                                                     ],
                                                                   ),
                                                                 ),
-                                                                back: SingleChildScrollView(
-                                                                  child: Container(
-                                                                      decoration: BoxDecoration(border: Border.all(width: 1.0)),
-                                                                      height: 72,
-                                                                      // color: Color(0xFF1D2135),
-                                                                      // alignment: Alignment.center,
-                                                                      padding: EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
-                                                                      child: Text(
+                                                                back: Container(
+                                                                  width: double.infinity,
+                                                                  padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
+                                                                  decoration: BoxDecoration(
+                                                                    color: Colors.grey.shade50,
+                                                                    border: Border.all(color: Colors.grey.shade100),
+                                                                    borderRadius: BorderRadius.circular(12.0),
+                                                                  ),
+                                                                  alignment: Alignment.topLeft,
+                                                                  child: Column(
+                                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                                    mainAxisSize: MainAxisSize.min,
+                                                                    children: [
+                                                                      Text(
+                                                                        "Description",
+                                                                        style: TextStyle(color: Colors.grey.shade500, fontFamily: 'Montserrat_500', fontSize: 10.0),
+                                                                      ),
+                                                                      SizedBox(height: 2.0),
+                                                                      Text(
                                                                         '${transactions[index]['nkbs_description']}',
-                                                                        style: TextStyle(color: AppColors.black, fontFamily: 'Montserrat_400'),
-                                                                      )),
+                                                                        style: TextStyle(color: AppColors.black, fontFamily: 'Montserrat_400', fontSize: 13.0),
+                                                                        maxLines: 2,
+                                                                        overflow: TextOverflow.ellipsis,
+                                                                      ),
+                                                                    ],
+                                                                  ),
                                                                 ),
                                                               ),
                                                             ),
@@ -1060,9 +1106,11 @@ class _NotebookState extends State<Notebook> {
                                     //  CHILD SCREEN WIDGETS
                                   ])),
                             ),
-                            bottomNavigationBar: Container(
-                              height: 54,
-                              margin: EdgeInsets.only(bottom: 16, left: 80, right: 80),
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Container(
+                                height: 54,
+                              margin: EdgeInsets.only(bottom: 16, left: 24, right: 24),
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(27),
@@ -1078,6 +1126,91 @@ class _NotebookState extends State<Notebook> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                 children: [
+                                  GestureDetector(
+                                    onTap: () {
+                                      showModalBottomSheet(
+                                        context: context,
+                                        backgroundColor: Colors.transparent,
+                                        isScrollControlled: true,
+                                        builder: (context) => Container(
+                                          padding: EdgeInsets.only(
+                                            bottom: MediaQuery.of(context).viewInsets.bottom,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.only(
+                                              topLeft: Radius.circular(24),
+                                              topRight: Radius.circular(24),
+                                            ),
+                                          ),
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(24.0),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Center(
+                                                  child: Container(
+                                                    width: 48,
+                                                    height: 4,
+                                                    margin: EdgeInsets.only(bottom: 24),
+                                                    decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2)),
+                                                  ),
+                                                ),
+                                                Text(
+                                                  "Balance Summary",
+                                                  style: TextStyle(
+                                                    fontFamily: 'Montserrat_600',
+                                                    fontSize: 18.0,
+                                                    color: AppColors.black,
+                                                  ),
+                                                ),
+                                                SizedBox(height: 6),
+                                                Text(
+                                                  "Get details of current balance here",
+                                                  style: TextStyle(
+                                                    fontFamily: 'Montserrat_400',
+                                                    fontSize: 12.0,
+                                                    color: Colors.grey.shade500,
+                                                  ),
+                                                ),
+                                                SizedBox(height: 24),
+                                                Container(
+                                                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.grey.shade50,
+                                                    borderRadius: BorderRadius.circular(12),
+                                                    border: Border.all(color: Colors.grey.shade200, width: 1),
+                                                  ),
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      Text(
+                                                        'Expenditure',
+                                                        style: TextStyle(fontFamily: 'Montserrat_500', color: Colors.black87, fontSize: 14),
+                                                      ),
+                                                      Text(
+                                                        "₹${expenses['nkbs_amount']}",
+                                                        style: TextStyle(fontFamily: 'Montserrat_600', color: Colors.black87, fontSize: 16),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                                SizedBox(height: 16),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    behavior: HitTestBehavior.opaque,
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                      decoration: BoxDecoration(color: Colors.transparent, borderRadius: BorderRadius.circular(20)),
+                                      child: Text("Summary", style: TextStyle(color: Colors.black87, fontFamily: 'Montserrat_400')),
+                                    ),
+                                  ),
+                                  Container(width: 1, height: 24, color: Colors.grey.shade300),
                                   GestureDetector(
                                     onTap: () {
                                       Navigator.push(
@@ -1110,7 +1243,10 @@ class _NotebookState extends State<Notebook> {
                               ),
                             ),
                           ),
-                        )));
+                        ],
+                      ),
+                    ),
+                  )));
           }
           return LoadingPage();
         });

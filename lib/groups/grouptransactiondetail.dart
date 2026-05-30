@@ -71,7 +71,9 @@ class _GroupTransactionDetailState extends State<GroupTransactionDetail> {
             String description = transactiondata['sptx_splitdescription'] ?? "";
             String name = transactiondata['sptx_paykorechename'] ?? "";
             String payuid = transactiondata['sptx_paykorecheuid'] ?? "";
-            Map<String, dynamic> category = transactiondata['sptx_splitcategory'];
+            Map<String, dynamic> category = transactiondata['sptx_splitcategory'] is String
+                ? {"name": transactiondata['sptx_splitcategory'], "emoji": "💸"}
+                : transactiondata['sptx_splitcategory'];
             List<dynamic> rawActivitysummary = transactiondata['sptx_splithistory'];
             List<dynamic> activitysummary = [];
             for (var activity in rawActivitysummary) {

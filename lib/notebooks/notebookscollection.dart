@@ -126,7 +126,6 @@ class _NotebooksCollectionState extends State<NotebooksCollection> {
                                               ),
                                               AppOutlinedActionButton(
                                                 label: 'View More',
-                                                icon: Icons.arrow_forward,
                                                 onTap: () {
                                                   Navigator.push(
                                                     context,
