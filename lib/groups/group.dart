@@ -30,6 +30,7 @@ import 'package:moneymynd/groups/sync_center.dart';
 import 'package:moneymynd/groups/pending_review.dart';
 import 'package:moneymynd/groups/action_center.dart';
 import 'package:moneymynd/groups/settlement_celebration.dart';
+import 'package:uuid/uuid.dart';
 
 double _asDouble(dynamic value) {
   if (value is num) {
@@ -548,34 +549,85 @@ class _GroupState extends State<Group> {
                     style: TextStyle(fontSize: 12),
                   ),
                   SizedBox(height: 24),
-                  if (upiId != "Not provided" && upiId.isNotEmpty)
-                    Container(
-                      width: double.infinity,
-                      margin: EdgeInsets.only(bottom: 8),
-                      child: IconsOutlineButton(
-                        onPressed: () async {
-                          String amount = _inputController.text.trim().toString();
-                          if (amount.isEmpty) {
-                            SnackbarUtils.SimpleSnackBar(context: context, message: "Please enter an amount to pay via UPI", backgroundColor: AppColors.white, textColor: AppColors.error);
-                            return;
-                          }
-                          try {
-                            Uri uri = Uri.parse("upi://pay?pa=$upiId&pn=${Uri.encodeComponent(payeeName)}&am=$amount&cu=INR");
-                            bool launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-                            if (!launched) {
-                              SnackbarUtils.SimpleSnackBar(context: context, message: "No UPI apps found to handle payment.", backgroundColor: AppColors.white, textColor: AppColors.error);
-                            }
-                          } catch (e) {
-                            SnackbarUtils.SimpleSnackBar(context: context, message: "Could not launch UPI app.", backgroundColor: AppColors.white, textColor: AppColors.error);
-                          }
-                        },
-                        text: 'Pay via UPI App',
-                        iconData: Icons.payment,
-                        textStyle: TextStyle(color: AppColors.primary, fontSize: 12),
-                        iconColor: AppColors.primary,
-                        padding: EdgeInsets.symmetric(vertical: 10),
-                      ),
-                    ),
+                  // if (upiId != "Not provided" && upiId.isNotEmpty)
+                  //   Container(
+                  //     width: double.infinity,
+                  //     margin: EdgeInsets.only(bottom: 8),
+                  //     child: IconsOutlineButton(
+                  //       onPressed: () async {
+                  //         String amount = _inputController.text.trim().toString();
+                  //         if (amount.isEmpty) {
+                  //           SnackbarUtils.SimpleSnackBar(context: context, message: "Please enter an amount to pay via UPI", backgroundColor: AppColors.white, textColor: AppColors.error);
+                  //           return;
+                  //         }
+                  //         try {
+                  //           String trId = const Uuid().v4().replaceAll('-', '').substring(0, 12);
+                  //           Uri uri = Uri.parse("upi://pay?pa=$upiId&pn=${Uri.encodeComponent(payeeName)}&tr=$trId&mc=0000&tn=${Uri.encodeComponent('MoneyMynd Settlement')}&am=$amount&cu=INR");
+                  //           const MethodChannel upiChannel = MethodChannel('com.example.moneymynd/upi');
+                  //           String? response = await upiChannel.invokeMethod('launchUpiIntent', {'url': uri.toString()});
+                  //           if (response != null) {
+                  //             String lowerResponse = response.toLowerCase();
+                  //             if (lowerResponse.contains("status=success") || lowerResponse.contains("status=submitted")) {
+                  //               String txnId = "N/A";
+                  //               List<String> parts = response.split('&');
+                  //               for (String part in parts) {
+                  //                 if (part.toLowerCase().startsWith("txnid=")) {
+                  //                   txnId = part.substring(6);
+                  //                 }
+                  //               }
+                  //
+                  //               String? ans = await SettlementService.initiateSettlement(
+                  //                       widget.groupuid, record, amount);
+                  //
+                  //               if (ans != null) {
+                  //                 dynamic activityRecord = {
+                  //                   "sptx_groupsplitactivityid": ans,
+                  //                   "sptx_splittotalamount": amount,
+                  //                   "sptx_paykorecheuid": record['sptx_returnkorbeuid'],
+                  //                   "sptx_paykorechename": record['sptx_returnkorbename'] ?? record['sptx_returnkorbeusername'],
+                  //                   "sptx_returnkorbeuid": record['sptx_paykorecheuid'],
+                  //                   "sptx_returnkorbename": record['sptx_paykorechename'] ?? record['sptx_paykorecheusername'],
+                  //                   "sptx_splitmap": {record['sptx_returnkorbeuid']: amount},
+                  //                   "sptx_splitdescription": "UPI Txn ID: $txnId"
+                  //                 };
+                  //                 
+                  //                 await SettlementService.confirmSettlement(widget.groupuid, activityRecord);
+                  //                 
+                  //                 SnackbarUtils.AwesomeSnackBar(
+                  //                     context: context,
+                  //                     title: "Payment Successful !!",
+                  //                     message: "Transaction ID: $txnId has been recorded.",
+                  //                     contentType: ContentType.success);
+                  //                     
+                  //                 // Refresh debts locally
+                  //                 try {
+                  //                   generateDebtListFromTheListOfTransactions(widget.groupuid)
+                  //                       .then((res) {});
+                  //                 } catch (error) {}
+                  //                 
+                  //                 // Close dialog and prompt sync
+                  //                 Navigator.of(context).pop();
+                  //                 await syncTransactionWithNotebookDialog(amount, "Repay", "UPI Txn ID: $txnId", widget.groupname, ans);
+                  //               } else {
+                  //                 SnackbarUtils.SimpleSnackBar(context: context, message: "Failed to record payment.", backgroundColor: AppColors.white, textColor: AppColors.error);
+                  //               }
+                  //             } else {
+                  //               SnackbarUtils.SimpleSnackBar(context: context, message: "Payment Failed or Cancelled.", backgroundColor: AppColors.white, textColor: AppColors.error);
+                  //             }
+                  //           } else {
+                  //             SnackbarUtils.SimpleSnackBar(context: context, message: "No response from UPI app.", backgroundColor: AppColors.white, textColor: AppColors.error);
+                  //           }
+                  //         } catch (e) {
+                  //           SnackbarUtils.SimpleSnackBar(context: context, message: "Could not launch UPI app. $e", backgroundColor: AppColors.white, textColor: AppColors.error);
+                  //         }
+                  //       },
+                  //       text: 'Pay via UPI App',
+                  //       iconData: Icons.payment,
+                  //       textStyle: TextStyle(color: AppColors.primary, fontSize: 12),
+                  //       iconColor: AppColors.primary,
+                  //       padding: EdgeInsets.symmetric(vertical: 10),
+                  //     ),
+                  //   ),
                   Container(
                     width: double.infinity,
                     margin: EdgeInsets.only(bottom: 8),

@@ -284,7 +284,7 @@ class SettlementService {
                 "sptx_paykorechename": payerUsername,
                 "sptx_splittotalamount": transactionAmount,
                 "sptx_splitreason": "Repay",
-                "sptx_splitdescription": "",
+                "sptx_splitdescription": activityRecord['sptx_splitdescription'] ?? "",
                 "sptx_activitytype": "repay",
                 "sptx_splitcategory": "Repay",
                 "sptx_splitmap": activityRecord['sptx_splitmap'],
@@ -293,7 +293,7 @@ class SettlementService {
                   {
                     "sptx_historyamount": transactionAmount,
                     "sptx_historyreason": "Repay",
-                    "sptx_historydescription": "",
+                    "sptx_historydescription": activityRecord['sptx_splitdescription'] ?? "",
                     "sptx_paykorecheuid": payerUid,
                     "sptx_paykorechename": payerUsername,
                     "sptx_splitsellementlist": settlementList,
