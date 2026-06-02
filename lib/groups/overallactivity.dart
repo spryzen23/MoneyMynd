@@ -40,13 +40,13 @@ class _OverallActivityState extends State<OverallActivity> {
             for (var tx in optimized) {
               if (tx['sptx_paykorecheuid'] == currentUid) {
                 String otherUid = tx['sptx_returnkorbeuid'];
-                String otherName = tx['sptx_returnkorbename'];
+                String otherName = tx['sptx_returnkorbeusername'] ?? tx['sptx_returnkorbename'] ?? 'Unknown';
                 double amt = double.parse(tx['sptx_transactionamount'].toString());
                 netBalances[otherUid] = (netBalances[otherUid] ?? 0) + amt;
                 userNames[otherUid] = otherName;
               } else if (tx['sptx_returnkorbeuid'] == currentUid) {
                 String otherUid = tx['sptx_paykorecheuid'];
-                String otherName = tx['sptx_paykorechename'];
+                String otherName = tx['sptx_paykorecheusername'] ?? tx['sptx_paykorechename'] ?? 'Unknown';
                 double amt = double.parse(tx['sptx_transactionamount'].toString());
                 netBalances[otherUid] = (netBalances[otherUid] ?? 0) - amt;
                 userNames[otherUid] = otherName;
@@ -168,39 +168,50 @@ class _OverallActivityState extends State<OverallActivity> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Row(
-                                    children: [
-                                      CircleAvatar(
-                                        backgroundColor: amIPaying ? Colors.red.shade50 : Colors.green.shade50,
-                                        child: Icon(amIPaying ? Icons.arrow_upward : Icons.arrow_downward, color: amIPaying ? AppColors.expense : AppColors.success),
-                                      ),
-                                      SizedBox(width: 16),
-                                      Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            revealNickName(otherUid, otherName, nicknames, true),
-                                            style: TextStyle(fontFamily: 'Montserrat_600', fontSize: 16, color: AppColors.black),
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        CircleAvatar(
+                                          backgroundColor: amIPaying ? Colors.red.shade50 : Colors.green.shade50,
+                                          child: Icon(amIPaying ? Icons.arrow_upward : Icons.arrow_downward, color: amIPaying ? AppColors.expense : AppColors.success),
+                                        ),
+                                        SizedBox(width: 16),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                revealNickName(otherUid, otherName, nicknames, true),
+                                                style: TextStyle(fontFamily: 'Montserrat_600', fontSize: 14, color: AppColors.black),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                              SizedBox(height: 4),
+                                              Text(
+                                                amIPaying ? "You owe" : "Owes you",
+                                                style: TextStyle(fontFamily: 'Montserrat_400', fontSize: 12, color: Colors.grey.shade600),
+                                              ),
+                                            ]
                                           ),
-                                          SizedBox(height: 4),
-                                          Text(
-                                            amIPaying ? "You owe" : "Owes you",
-                                            style: TextStyle(fontFamily: 'Montserrat_400', fontSize: 12, color: Colors.grey.shade600),
-                                          ),
-                                        ]
-                                      ),
-                                    ],
-                                  ),
-                                  Text(
-                                    "₹${displayAmount.toStringAsFixed(2)}",
-                                    style: TextStyle(
-                                      fontFamily: 'Montserrat_600', 
-                                      fontSize: 18, 
-                                      color: amIPaying ? AppColors.expense : AppColors.success
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                ]
-                              )
+                                  SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      "₹${displayAmount.toStringAsFixed(2)}",
+                                      style: TextStyle(
+                                        fontFamily: 'Montserrat_600', 
+                                        fontSize: 16, 
+                                        color: amIPaying ? AppColors.expense : AppColors.success
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             );
                           },
                         )
