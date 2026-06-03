@@ -6,9 +6,11 @@ import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:moneymynd/constants.dart';
 import 'package:moneymynd/wrapper.dart';
+import 'package:moneymynd/xtrascreens/splashscreen.dart';
 
 class Upgrade extends StatefulWidget {
-  const Upgrade({super.key});
+  final bool isAccountPage;
+  const Upgrade({this.isAccountPage = false, super.key});
 
   @override
   State<Upgrade> createState() => _UpgradeState();
@@ -110,15 +112,15 @@ class _UpgradeState extends State<Upgrade> {
             children: [
               Text(
                 'Upgrade',
-                style: TextStyle(color: AppColors.black, fontFamily: 'Montserrat_600', fontSize: 28.0),
+                style: TextStyle(color: AppColors.black, fontFamily: 'Montserrat_600', fontSize: 24.0),
               ),
               SizedBox(height: 8),
               Text(
                 'Link your account to Google so you don\'t lose your data.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey[700], fontFamily: 'Montserrat_400', fontSize: 14.0),
+                style: TextStyle(color: Colors.grey[700], fontFamily: 'Montserrat_400', fontSize: 12.0),
               ),
-              SizedBox(height: 64),
+              SizedBox(height: 48),
               InkWell(
                 onTap: () async {
                   if (!_loading) {
@@ -134,7 +136,7 @@ class _UpgradeState extends State<Upgrade> {
                   }
                 },
                 child: Container(
-                  height: 64,
+                  height: 56,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8.0),
                     color: AppColors.black,
@@ -148,19 +150,77 @@ class _UpgradeState extends State<Upgrade> {
                               Text(
                                 'G  ',
                                 style: TextStyle(
-                                    fontSize: 24.0,
+                                    fontSize: 20.0,
                                     fontFamily: 'Montserrat_600',
                                     color: Colors.white),
                               ),
                               Text(
                                 'Upgrade with Google',
-                                style: TextStyle(fontSize: 16.0, fontFamily: 'Montserrat_600', color: Colors.white),
+                                style: TextStyle(fontSize: 14.0, fontFamily: 'Montserrat_600', color: Colors.white),
                               ),
                             ],
                           ),
                   ),
                 ),
               ),
+              if (widget.isAccountPage) ...[
+                SizedBox(height: 48),
+                InkWell(
+                  onTap: () async {
+                    User? user = FirebaseAuth.instance.currentUser;
+                    if (user != null && user.isAnonymous) {
+                      // Delete all notebooks in the subcollection to avoid orphaned data
+                      final userRef = FirebaseFirestore.instance.collection('users').doc(user.uid);
+                      final notebooks = await userRef.collection('notebooks').get();
+                      
+                      WriteBatch batch = FirebaseFirestore.instance.batch();
+                      for (var doc in notebooks.docs) {
+                        batch.delete(doc.reference);
+                      }
+                      batch.delete(userRef);
+                      
+                      try {
+                        await batch.commit();
+                        await user.delete(); // This deletes the user and signs them out
+                      } catch (e) {
+                        await FirebaseAuth.instance.signOut();
+                      }
+                    } else {
+                      await FirebaseAuth.instance.signOut();
+                    }
+
+                    if (mounted) {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(builder: (context) => const Splash()),
+                        (route) => false,
+                      );
+                    }
+                  },
+                  child: Container(
+                    height: 56,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8.0),
+                      border: Border.all(width: 1, color: AppColors.error),
+                      color: Colors.transparent,
+                    ),
+                    child: Center(
+                      child: Text(
+                        'Log Out',
+                        style: TextStyle(fontSize: 14.0, fontFamily: 'Montserrat_600', color: AppColors.error),
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 16),
+                Text(
+                  'Warning: Logging out without upgrading will permanently delete your access to all notebooks and data!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.error, fontFamily: 'Montserrat_500', fontSize: 11.0),
+                ),
+                SizedBox(height: 48),
+              ] else ...[
+                SizedBox(height: 120),
+              ],
             ],
           ),
         ),

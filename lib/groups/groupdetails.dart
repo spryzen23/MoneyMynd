@@ -566,11 +566,15 @@ class _GroupDetailsState extends State<GroupDetails> {
                   })
                 : {'sptx_splittotalamount': 0};
 
-            //List<double> result = (firebasetransactions.isNotEmpty) ? List.generate(firebasetransactions.length, (i) => firebasetransactions.where((t) => (t['sptx_splitcategory']['name'] == firebasecategories[i]['name'])).fold(0, (sum, t) => sum + double.parse(t['sptx_splittotalamount'].toString()))) : List.filled(firebasecategories.length, 0);
             List<double> result = (firebasetransactions.isNotEmpty)
                 ? List.generate(
-                    firebasecategories.length, // Use `firebasecategories.length` instead of `firebasetransactions.length`
-                    (i) => firebasetransactions.where((t) => (t['sptx_splitcategory']['name'] == firebasecategories[i]['name'])).fold(0, (sum, t) => sum + double.parse(t['sptx_splittotalamount'].toString())),
+                    firebasecategories.length,
+                    (i) => firebasetransactions.where((t) {
+                      String categoryName = t['sptx_splitcategory'] is String 
+                          ? t['sptx_splitcategory'] 
+                          : (t['sptx_splitcategory']?['name'] ?? '');
+                      return categoryName == firebasecategories[i]['name'];
+                    }).fold(0, (sum, t) => sum + double.parse(t['sptx_splittotalamount'].toString())),
                   )
                 : List.filled(firebasecategories.length, 0);
 

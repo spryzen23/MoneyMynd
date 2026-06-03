@@ -34,6 +34,11 @@ class _NotebooksCollectionState extends State<NotebooksCollection> {
           }
 
           if (snapshot.hasData) {
+            final docSnapshot = snapshot.data as DocumentSnapshot;
+            if (!docSnapshot.exists) {
+              return ConnectingPage();
+            }
+
             if (snapshot.data?['nkbs_notebooks'] == null) {
               return SomethingNullPage();
             }

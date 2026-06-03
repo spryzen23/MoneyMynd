@@ -89,13 +89,17 @@ class _LoginState extends State<Login> {
                 'sptx_nicknames': [],
               });
             }).then((value) {
-              SnackbarUtils.SimpleSnackBar(context: context, message: "Welcome to MoneyMynd!", backgroundColor: AppColors.primary, textColor: AppColors.black);
-              Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const Wrapper()));
+              if (mounted) {
+                SnackbarUtils.SimpleSnackBar(context: context, message: "Welcome to MoneyMynd!", backgroundColor: AppColors.primary, textColor: AppColors.black);
+                Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const Wrapper()));
+              }
             });
           });
         } else {
-           SnackbarUtils.AwesomeSnackBar(context: context, title: "Success !!", message: "User logged in successfully !!", contentType: ContentType.success);
-           Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const Wrapper()));
+           if (mounted) {
+             SnackbarUtils.AwesomeSnackBar(context: context, title: "Success !!", message: "User logged in successfully !!", contentType: ContentType.success);
+             Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const Wrapper()));
+           }
         }
       }
     } catch (e) {
@@ -121,28 +125,39 @@ class _LoginState extends State<Login> {
       final User? user = usercredential.user;
       if (user != null) {
         CollectionReference usersRef = FirebaseFirestore.instance.collection('users');
-        await RetryPolicy.retry(() async {
-          await FirebaseFirestore.instance.runTransaction((firebaseTransaction) async {
-            firebaseTransaction.set(usersRef.doc(user.uid), {
-              'auth_uid': user.uid,
-              'auth_email': "",
-              'auth_displayname': "Guest User",
-              'auth_isanon': true,
-              'auth_accesslevel': "anon",
-              'nkbs_notebooks': [],
-              'nkbs_overallcategory': [],
-              'nkbs_transactions': [],
-              'sptx_groups': [],
-              'sptx_activity': [],
-              'sptx_delta': 0.0,
-              'sptx_upiid': "",
-              'sptx_nicknames': [],
-            });
-          }).then((value) {
-                SnackbarUtils.AwesomeSnackBar(context: context, title: "Success !!", message: "Anonymous sign-in successful !!", contentType: ContentType.success);
-                Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const Wrapper()));
+        final userDoc = await usersRef.doc(user.uid).get();
+
+        if (!userDoc.exists) {
+          await RetryPolicy.retry(() async {
+            await FirebaseFirestore.instance.runTransaction((firebaseTransaction) async {
+              firebaseTransaction.set(usersRef.doc(user.uid), {
+                'auth_uid': user.uid,
+                'auth_email': "",
+                'auth_displayname': "Guest User",
+                'auth_isanon': true,
+                'auth_accesslevel': "anon",
+                'nkbs_notebooks': [],
+                'nkbs_overallcategory': [],
+                'nkbs_transactions': [],
+                'sptx_groups': [],
+                'sptx_activity': [],
+                'sptx_delta': 0.0,
+                'sptx_upiid': "",
+                'sptx_nicknames': [],
               });
-        });
+            }).then((value) {
+                  if (mounted) {
+                    SnackbarUtils.AwesomeSnackBar(context: context, title: "Success !!", message: "Anonymous sign-in successful !!", contentType: ContentType.success);
+                    Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const Wrapper()));
+                  }
+                });
+          });
+        } else {
+           if (mounted) {
+             SnackbarUtils.AwesomeSnackBar(context: context, title: "Success !!", message: "User logged in successfully !!", contentType: ContentType.success);
+             Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const Wrapper()));
+           }
+        }
       } else {
         SnackbarUtils.SimpleSnackBar(context: context, message: "Failed to get User Credentials !!", backgroundColor: AppColors.white, textColor: AppColors.error);
         throw Exception("Failed to get User Credentials !!");

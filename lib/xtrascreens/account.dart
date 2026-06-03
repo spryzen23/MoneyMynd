@@ -36,6 +36,11 @@ class _AccountState extends State<Account> {
           }
 
           if (snapshot.hasData) {
+            final docSnapshot = snapshot.data as DocumentSnapshot;
+            if (!docSnapshot.exists) {
+              return ConnectingPage();
+            }
+
             if ((snapshot.data?['auth_displayname'] == null) || (snapshot.data?['sptx_upiid'] == null) || (snapshot.data?['auth_email'] == null)) {
               return SomethingNullPage();
             }

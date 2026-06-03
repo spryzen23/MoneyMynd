@@ -41,6 +41,11 @@ class _GroupsCollectionState extends State<GroupsCollection> {
         }
 
         if (snapshot.hasData) {
+          final docSnapshot = snapshot.data as DocumentSnapshot;
+          if (!docSnapshot.exists) {
+            return ConnectingPage();
+          }
+
           if (snapshot.data?['sptx_groups'] == null) {
             return SomethingNullPage();
           }

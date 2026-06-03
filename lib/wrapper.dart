@@ -253,7 +253,7 @@ class _WrapperState extends State<Wrapper> {
       screens = [
         NotebooksCollection(),
         Upgrade(),
-        Upgrade(),
+        Upgrade(isAccountPage: true),
       ];
     } else {
       screens = [
